@@ -1,0 +1,144 @@
+<!-- The fields that only a countdown has: one time, every day, week or month, or day zones like holidays. -->
+<div class="stack" x-show="commandForm.response_type === 'countdown'">
+  <label class="field">
+    <span x-text="t('countdownMode')"></span>
+    <select x-model="commandForm.countdown_mode">
+      <option value="specific" x-text="t('countdownOnce')"></option>
+      <option value="daily" x-text="t('countdownDaily')"></option>
+      <option value="weekly" x-text="t('countdownWeekly')"></option>
+      <option value="monthly" x-text="t('countdownMonthly')"></option>
+      <option value="dates" x-text="t('countdownDates')"></option>
+    </select>
+  </label>
+
+  <div class="stack" x-show="commandForm.countdown_mode !== 'dates'">
+    <label class="field">
+      <span x-text="t('countdownTitle')"></span>
+      <input type="text" x-model="commandForm.countdown_title" dir="auto">
+      <small x-text="t('countdownTitleHint')"></small>
+    </label>
+    <div class="fields">
+      <label class="field" x-show="commandForm.countdown_mode === 'specific'">
+        <span x-text="t('dayOfWeek')"></span>
+        <input type="date" x-model="commandForm.countdown_date" dir="ltr" @input="delete commandErrors.countdown_date">
+      </label>
+      <label class="field" x-show="commandForm.countdown_mode === 'monthly'">
+        <span x-text="t('dayOfMonth')"></span>
+        <input type="number" min="1" max="31" x-model="commandForm.countdown_day_of_month" dir="ltr">
+      </label>
+      <label class="field" x-show="commandForm.countdown_mode === 'weekly'">
+        <span x-text="t('dayOfWeek')"></span>
+        <select x-model="commandForm.countdown_day_of_week">
+          <template x-for="day in ['friday', 'saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday']" :key="day">
+            <option :value="day" x-text="t('day_' + day)" :selected="day === commandForm.countdown_day_of_week"></option>
+          </template>
+        </select>
+      </label>
+      <label class="field">
+        <span x-text="t('time')"></span>
+        <input type="time" x-model="commandForm.countdown_time" dir="ltr">
+      </label>
+    </div>
+    <p class="error" x-show="commandErrors.countdown_date && commandForm.countdown_mode === 'specific'" x-text="commandErrors.countdown_date"></p>
+
+    <label class="option" x-show="commandForm.countdown_mode === 'specific'">
+      <b x-text="t('dateYearly')"></b>
+      <input type="checkbox" class="switch" role="switch" x-model="commandForm.countdown_yearly">
+    </label>
+
+    <details x-show="commandForm.countdown_mode === 'specific'">
+      <summary class="row">
+        <b x-text="t('countdownOnceTexts')"></b>
+        <svg class="icon small"><use href="#i-down"/></svg>
+      </summary>
+      <div class="stack" style="margin-top: 14px">
+        <label class="field">
+          <span x-text="t('textOnceBefore')"></span>
+          <textarea x-model="commandForm.countdown_once_before" rows="3" dir="auto"></textarea>
+          <small x-text="t('textOnceWordsHint')"></small>
+        </label>
+        <label class="field" x-show="!commandForm.countdown_yearly">
+          <span x-text="t('textOnceAfter')"></span>
+          <textarea x-model="commandForm.countdown_once_after" rows="2" dir="auto"></textarea>
+        </label>
+        <p class="soft"><small x-text="t('answerHint')"></small></p>
+      </div>
+    </details>
+  </div>
+
+  <div class="stack" x-show="commandForm.countdown_mode === 'dates'">
+    <div class="stack">
+      <template x-for="(date, index) in commandForm.countdown_dates" :key="date._key">
+        <div class="box stack countdown-date">
+          <div class="spread">
+            <b x-text="t('dateNumber', { number: index + 1 })"></b>
+            <button type="button" class="icon-btn delete" @click="removeCountdownDate(index)"
+                    :title="t('removeDate')" :aria-label="t('removeDate')">
+              <svg class="icon"><use href="#i-trash"/></svg>
+            </button>
+          </div>
+
+          <label class="field">
+            <span x-text="t('dateName')"></span>
+            <input type="text" x-model="date.title" dir="auto">
+          </label>
+
+          <div class="fields">
+            <label class="field">
+              <span x-text="t('firstDay')"></span>
+              <input type="date" x-model="date.start" dir="ltr" @input="syncLastDay(date)" @change="syncLastDay(date)">
+            </label>
+            <label class="field">
+              <span x-text="t('startsAt')"></span>
+              <input type="time" x-model="date.time" dir="ltr">
+            </label>
+            <label class="field">
+              <span x-text="t('lastDay')"></span>
+              <input type="date" x-model="date.end" dir="ltr" :min="date.start || null" @input="delete commandErrors['date_' + date._key]">
+            </label>
+          </div>
+
+          <p class="error" x-show="commandErrors['date_' + date._key]" x-text="commandErrors['date_' + date._key]"></p>
+
+          <label class="option">
+            <b x-text="t('dateYearly')"></b>
+            <input type="checkbox" class="switch" role="switch" x-model="date.yearly">
+          </label>
+        </div>
+      </template>
+    </div>
+
+    <div>
+      <button type="button" class="btn" @click="addCountdownDate()">
+        <svg class="icon small"><use href="#i-plus"/></svg>
+        <span x-text="t('addDate')"></span>
+      </button>
+      <p class="error" x-show="commandErrors.dates" x-text="commandErrors.dates"></p>
+    </div>
+
+    <details>
+      <summary class="row">
+        <b x-text="t('countdownTexts')"></b>
+        <svg class="icon small"><use href="#i-down"/></svg>
+      </summary>
+      <div class="stack" style="margin-top: 14px">
+        <label class="field">
+          <span x-text="t('textBefore')"></span>
+          <textarea x-model="commandForm.countdown_before" rows="3" dir="auto"></textarea>
+          <small x-text="t('textWordsHint')"></small>
+        </label>
+        <label class="field">
+          <span x-text="t('textDuring')"></span>
+          <textarea x-model="commandForm.countdown_during" rows="3" dir="auto"></textarea>
+        </label>
+        <label class="field">
+          <span x-text="t('textAfter')"></span>
+          <textarea x-model="commandForm.countdown_after" rows="2" dir="auto"></textarea>
+          <small x-text="t('answerHint')"></small>
+        </label>
+      </div>
+    </details>
+  </div>
+
+  <p class="soft"><small x-text="t('botTime', { zone: settings.timezone })"></small></p>
+</div>

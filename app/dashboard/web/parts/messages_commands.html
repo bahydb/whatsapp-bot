@@ -1,0 +1,36 @@
+<!-- The built-in commands: on or off, and the words that start them. -->
+<div class="cards" x-show="messagesSubTab === 'commands'">
+  <template x-for="cmd in filteredBuiltinCommands" :key="cmd.key">
+    <article class="card" :class="!cmd.enabled && 'is-off'">
+      <header class="spread" style="align-items: flex-start">
+        <div>
+          <h2 x-text="getCommandName(cmd)"></h2>
+          <p class="soft"><small x-text="getCommandDesc(cmd)"></small></p>
+        </div>
+        <button type="button" class="switch" role="switch" :aria-checked="!!cmd.enabled" :aria-label="getCommandName(cmd)"
+                @click="toggleBuiltinCommand(cmd)" :disabled="isBusy(cmd.key)"></button>
+      </header>
+
+      <div class="chips">
+        <template x-for="(word, index) in cmd.triggers" :key="word">
+          <span class="word">
+            <bdi x-text="word"></bdi>
+            <button type="button" x-show="cmd.triggers.length > 1 && !cmd.fixed_words" @click="removeBuiltinTrigger(cmd, index)" :disabled="isBusy(cmd.key)" :title="t('removeWord')" :aria-label="t('removeWord')"><svg class="icon small"><use href="#i-close"/></svg></button>
+          </span>
+        </template>
+      </div>
+
+      <footer class="stack" style="gap: 10px">
+        <form class="spread" x-show="!cmd.fixed_words" @submit.prevent="addBuiltinTrigger(cmd)">
+          <input type="text" class="grow" x-model="newTriggerInputs[cmd.key]" dir="auto" :placeholder="t('newWord')" :aria-label="t('newWord')">
+          <button type="submit" class="btn" :disabled="isBusy(cmd.key) || !(newTriggerInputs[cmd.key] || '').trim()" x-text="t('add')"></button>
+        </form>
+        <div class="spread">
+          <span class="chip" x-text="getCommandBadge(cmd)"></span>
+          <button type="button" class="btn small quiet" @click="resetBotItem(cmd.key)" :disabled="isBusy(cmd.key)" x-text="t('resetItem')"></button>
+        </div>
+      </footer>
+    </article>
+  </template>
+  <p class="soft" x-show="!filteredBuiltinCommands.length" x-text="t('nothingFound')"></p>
+</div>

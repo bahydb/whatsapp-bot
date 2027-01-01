@@ -1,0 +1,11 @@
+<!-- Appears as soon as a setting was changed, on every page, and saves all of them together. -->
+<div class="save-bar" :class="hasChanges && 'open'" role="status">
+  <span x-text="t('unsaved')"></span>
+  <div class="row">
+    <button type="button" class="btn small quiet" @click="undoChanges()" x-text="t('undo')"></button>
+    <button type="button" class="btn small primary" @click="saveChanges()" :disabled="isBusy('settings')">
+      <span class="spinner" x-show="isBusy('settings')"></span>
+      <span x-text="t('save')"></span>
+    </button>
+  </div>
+</div>

@@ -1,0 +1,56 @@
+<!-- The texts of the bot: first the errors, then everything else. Both tabs use this part. -->
+<div class="stack" x-show="messagesSubTab === 'errors' || messagesSubTab === 'system'">
+  <div class="card option" style="padding-block: 18px" x-show="messagesSubTab === 'errors'">
+    <span><b x-text="t('muteErrors')"></b><small x-text="t('muteErrorsAbout')"></small></span>
+    <button type="button" class="switch" role="switch" :aria-checked="!!botMessages.section_silence.error" :aria-label="t('muteErrors')" @click="toggleSectionSilence('error')" :disabled="isBusy('mute_error')"></button>
+  </div>
+  <div class="card option" style="padding-block: 18px" x-show="messagesSubTab === 'system'">
+    <span><b x-text="t('muteOthers')"></b><small x-text="t('muteOthersAbout')"></small></span>
+    <button type="button" class="switch" role="switch" :aria-checked="!!botMessages.section_silence.system" :aria-label="t('muteOthers')" @click="toggleSectionSilence('system')" :disabled="isBusy('mute_system')"></button>
+  </div>
+
+  <div class="chips" x-show="messagesSubTab === 'system'">
+    <template x-for="filter in ['all', 'moderation', 'features']" :key="filter">
+      <button type="button" class="chip" :class="systemCategoryFilter === filter && 'solid'" :aria-pressed="systemCategoryFilter === filter"
+              @click="systemCategoryFilter = filter" x-text="t('filter_' + filter)"></button>
+    </template>
+  </div>
+
+  <div class="cards">
+    <template x-for="msg in visibleMessages" :key="msg.key">
+      <article class="card">
+        <header class="spread" style="align-items: flex-start">
+          <div>
+            <h2 x-text="getCommandName(msg)"></h2>
+            <p class="soft"><small x-text="getCommandDesc(msg)"></small></p>
+          </div>
+          <button type="button" class="switch" role="switch" :aria-checked="!isMuted(msg)" :aria-label="t('sendThisText')" :title="isMuted(msg) ? t('muted') : t('sendThisText')"
+                  @click="toggleMessageSilence(msg)" :disabled="isBusy(msg.key) || isTabMuted"></button>
+        </header>
+
+        <textarea x-model="msg.text" rows="2" dir="auto" :aria-label="getCommandName(msg)"></textarea>
+
+        <div class="chips" x-show="msg.placeholders?.length">
+          <small class="soft" x-text="t('placeholders')"></small>
+          <template x-for="placeholder in msg.placeholders" :key="placeholder">
+            <button type="button" class="chip" dir="ltr" @click="insertPlaceholder(msg, placeholder)" x-text="placeholder"></button>
+          </template>
+        </div>
+
+        <footer class="spread">
+          <span class="chip" :class="msg.text !== msg.saved_text ? 'outline' : !isMuted(msg) && 'solid'"
+                x-text="msg.text !== msg.saved_text ? t('unsavedText') : isMuted(msg) ? t('muted') : msg.saved_text === msg.default_text ? t('usualText') : t('changedText')"></span>
+          <div class="row">
+            <button type="button" class="btn small quiet" x-show="msg.saved_text !== msg.default_text && msg.text === msg.saved_text" @click="resetBotItem(msg.key)" :disabled="isBusy(msg.key)" x-text="t('resetItem')"></button>
+            <button type="button" class="btn small quiet" x-show="msg.text !== msg.saved_text" @click="msg.text = msg.saved_text" x-text="t('undo')"></button>
+            <button type="button" class="btn small primary" x-show="msg.text !== msg.saved_text" @click="saveBotMessageText(msg)" :disabled="isBusy(msg.key)">
+              <span class="spinner" x-show="isBusy(msg.key)"></span>
+              <span x-text="t('save')"></span>
+            </button>
+          </div>
+        </footer>
+      </article>
+    </template>
+  </div>
+  <p class="soft" x-show="!visibleMessages.length" x-text="t('nothingFound')"></p>
+</div>

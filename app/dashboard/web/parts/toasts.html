@@ -1,0 +1,10 @@
+<!-- Short messages in the corner, like "Saved". A popover, so that they are also seen in front of a window. -->
+<div class="toasts" :class="hasChanges && 'above-bar'" popover="manual" x-ref="toasts" role="status">
+  <template x-for="toast in toasts" :key="toast.id">
+    <div class="toast">
+      <svg class="icon"><use :href="toast.type === 'error' ? '#i-alert' : '#i-check'"/></svg>
+      <span x-text="toast.message"></span>
+      <button type="button" @click="removeToast(toast.id)" :aria-label="t('close')"><svg class="icon small"><use href="#i-close"/></svg></button>
+    </div>
+  </template>
+</div>

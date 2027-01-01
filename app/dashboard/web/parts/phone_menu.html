@@ -1,0 +1,37 @@
+<!-- The menu at the bottom on a phone. "More" opens the other pages, the colours, the language and "log out". -->
+<nav class="phone-menu" :aria-label="t('menuLabel')">
+  <template x-for="page in pages.filter((page) => page.onPhone)" :key="page.key">
+    <button type="button" @click="switchTab(page.key)" :aria-current="currentTab === page.key && 'page'">
+      <svg class="icon"><use :href="'#i-' + page.icon"/></svg>
+      <span x-text="t('short_' + page.key)"></span>
+    </button>
+  </template>
+  <button type="button" @click="showMobileMoreSheet = true" :aria-current="!pages.find((page) => page.key === currentTab).onPhone && 'page'">
+    <svg class="icon"><use href="#i-more"/></svg>
+    <span x-text="t('more')"></span>
+  </button>
+</nav>
+
+<dialog class="window" tabindex="-1" x-effect="setOpen($el, showMobileMoreSheet)" @close="$el.open || (showMobileMoreSheet = false)" @click.self="showMobileMoreSheet = false">
+  <div class="content menu">
+    <template x-for="page in pages.filter((page) => !page.onPhone)" :key="page.key">
+      <button type="button" @click="switchTab(page.key)" :aria-current="currentTab === page.key && 'page'">
+        <svg class="icon"><use :href="'#i-' + page.icon"/></svg>
+        <span x-text="t('page_' + page.key)"></span>
+        <span class="count" x-show="page.count" x-text="page.count"></span>
+      </button>
+    </template>
+    <button type="button" @click="toggleTheme()">
+      <svg class="icon"><use :href="theme === 'dark' ? '#i-sun' : '#i-moon'"/></svg>
+      <span x-text="theme === 'dark' ? t('lightMode') : t('darkMode')"></span>
+    </button>
+    <button type="button" @click="toggleLanguage()">
+      <svg class="icon"><use href="#i-globe"/></svg>
+      <span x-text="t('otherLanguage')"></span>
+    </button>
+    <button type="button" @click="logout()">
+      <svg class="icon flip"><use href="#i-logout"/></svg>
+      <span x-text="t('logout')"></span>
+    </button>
+  </div>
+</dialog>

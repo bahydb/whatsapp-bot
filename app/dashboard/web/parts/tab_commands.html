@@ -1,0 +1,59 @@
+<!-- Custom commands: one card for each command of the owner. -->
+<div class="tab-page" x-show="isOpen('commands')">
+
+  <div class="chips" style="margin-bottom: 18px" x-show="commands.length > 5">
+    <template x-for="type in ['all', ...COMMAND_TYPES.map((type) => type.key)]" :key="type">
+      <button type="button" class="chip" :class="commandTypeFilter === type && 'solid'" :aria-pressed="commandTypeFilter === type"
+              @click="commandTypeFilter = type; commandsLimit = 60" x-text="type === 'all' ? t('all') : t('type_' + type)"></button>
+    </template>
+  </div>
+
+  <div class="cards">
+    <template x-for="cmd in visibleCommands" :key="cmd.id">
+      <article class="card" :class="!cmd.is_active && 'is-off'">
+        <header class="spread">
+          <div class="chips">
+            <template x-for="word in wordsOf(cmd)" :key="word"><bdi class="word" x-text="word"></bdi></template>
+            <b x-show="cmd.match_type === 'every_message'" x-text="t('match_every_message')"></b>
+          </div>
+          <button type="button" class="switch" role="switch" :aria-checked="!!cmd.is_active" :aria-label="t('commandOn')"
+                  @click="toggleCommand(cmd.id)" :disabled="isBusy('command' + cmd.id)"></button>
+        </header>
+
+        <div class="answer">
+          <template x-if="cmd.media_mimetype?.startsWith('image/')">
+            <img class="thumb" :src="previewUrl(cmd.media_filename)" @error="$el.remove()" loading="lazy" decoding="async" alt="" width="76" height="76">
+          </template>
+          <div class="bubble"><span x-text="commandAnswer(cmd)"></span></div>
+        </div>
+
+        <footer class="spread">
+          <div class="chips">
+            <span class="chip"><svg class="icon small"><use :href="'#i-' + iconOfType(cmd.response_type)"/></svg><span x-text="t('type_' + cmd.response_type)"></span></span>
+            <span class="chip" x-show="!['exact', 'every_message'].includes(cmd.match_type)" x-text="t('match_' + cmd.match_type)"></span>
+            <span class="chip outline" x-show="cmd.admin_only" x-text="t('onlyMe')"></span>
+            <span class="chip outline" x-show="cmd.allowed_numbers" :title="cmd.allowed_numbers"><bdi dir="ltr" x-text="formatAllowedNumbersBadge(cmd.allowed_numbers)"></bdi></span>
+            <span class="chip outline" x-show="cmd.require_bot_mention && cmd.match_type !== 'bot_mention'" x-text="t('needsMention')"></span>
+            <span class="chip outline" x-show="cmd.target_quoted" x-text="t('answersQuoted')"></span>
+          </div>
+          <div class="tools">
+            <button type="button" class="icon-btn" @click="openEditCommandModal(cmd)" :title="t('edit')" :aria-label="t('edit')"><svg class="icon"><use href="#i-edit"/></svg></button>
+            <button type="button" class="icon-btn" @click="duplicateCommand(cmd)" :title="t('duplicate')" :aria-label="t('duplicate')"><svg class="icon"><use href="#i-copy"/></svg></button>
+            <button type="button" class="icon-btn delete" @click="deleteCommand(cmd.id)" :disabled="isBusy('command' + cmd.id)" :title="t('delete')" :aria-label="t('delete')"><svg class="icon"><use href="#i-trash"/></svg></button>
+          </div>
+        </footer>
+      </article>
+    </template>
+  </div>
+
+  <div class="more" x-show="filteredCommands.length > visibleCommands.length">
+    <button type="button" class="btn" @click="commandsLimit += 60" x-text="t('showMore', { shown: visibleCommands.length, total: filteredCommands.length })"></button>
+  </div>
+
+  <div class="empty" x-show="!filteredCommands.length">
+    <svg class="icon"><use href="#i-chat"/></svg>
+    <h2 x-text="commands.length ? t('nothingFound') : t('noCommands')"></h2>
+    <p x-show="!commands.length" x-text="t('noCommandsAbout')"></p>
+    <button type="button" class="btn primary" x-show="!commands.length" @click="openCreateCommandModal()" x-text="t('newCommand')"></button>
+  </div>
+</div>

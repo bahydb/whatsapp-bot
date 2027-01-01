@@ -1,0 +1,35 @@
+<!-- The page before anybody is logged in. -->
+<main class="login" x-cloak x-show="!checkingLogin && !authenticated">
+  <span class="logo"><svg class="icon"><use href="#i-chat"/></svg></span>
+
+  <form class="card stack" @submit.prevent="submitLogin()">
+    <header>
+      <h1 x-text="t('loginTitle')"></h1>
+      <p class="soft" x-text="t('loginAbout')"></p>
+    </header>
+    <label class="field">
+      <span x-text="t('username')"></span>
+      <input type="text" x-model="loginForm.username" required dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false">
+    </label>
+    <label class="field">
+      <span x-text="t('password')"></span>
+      <span class="password" dir="ltr">
+        <input :type="showPassword ? 'text' : 'password'" x-model="loginForm.password" required dir="ltr" autocomplete="current-password">
+        <button type="button" class="icon-btn" @click="showPassword = !showPassword" :aria-label="t('showPassword')" :aria-pressed="showPassword"><svg class="icon"><use href="#i-eye"/></svg></button>
+      </span>
+    </label>
+    <p class="error" role="alert" x-show="loginError" x-text="loginError"></p>
+    <button type="submit" class="btn primary" :disabled="isBusy('login')">
+      <span class="spinner" x-show="isBusy('login')"></span>
+      <span x-text="t('loginBtn')"></span>
+    </button>
+  </form>
+
+  <div class="row">
+    <button type="button" class="btn quiet" @click="toggleTheme()">
+      <svg class="icon"><use :href="theme === 'dark' ? '#i-sun' : '#i-moon'"/></svg>
+      <span x-text="theme === 'dark' ? t('lightMode') : t('darkMode')"></span>
+    </button>
+    <button type="button" class="btn quiet" @click="toggleLanguage()" x-text="t('otherLanguage')"></button>
+  </div>
+</main>

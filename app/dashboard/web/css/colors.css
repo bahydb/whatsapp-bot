@@ -1,0 +1,57 @@
+/*
+  Every colour of the dashboard: brown and cream, once for light and once for dark mode.
+  Only three other colours exist: --good, --wait and --bad. They say how something is going.
+  For a page without them, set all three to the same value as --ink.
+*/
+
+:root {
+  color-scheme: light;
+  --canvas: #FAF5EC;       /* the page behind everything */
+  --surface: #FFFDF8;      /* cards and windows */
+  --sunken: #F3EADB;       /* quiet areas inside a card */
+  --field: #FFFFFF;        /* where something is typed */
+  --line: #E7DBC6;
+  --line-strong: #C8B598;
+  --ink: #2B2118;          /* text */
+  --ink-soft: #5C4A38;
+  --ink-faint: #6D5B49;
+  --accent: #6F4E37;       /* buttons and switches that are on */
+  --accent-hover: #563B28;
+  --accent-soft: #EDE1CE;
+  --on-accent: #FFFDF8;    /* text on a brown button */
+  --switch-off: #D4C3AA;
+  --good: #55704A;         /* connected */
+  --wait: #A8702A;         /* waiting for something */
+  --bad: #9C4430;          /* an error, or deleting */
+  --backdrop: rgba(43, 33, 24, 0.45);
+  --canvas-dim: #9D968D;   /* the page below --backdrop */
+  --shadow: 0 12px 32px rgba(43, 33, 24, 0.16);
+  --chat: #EFE5D4;         /* the chat behind the preview of an answer */
+  --chat-mine: #E3D0B3;
+}
+
+html.dark {
+  color-scheme: dark;
+  --canvas: #181310;
+  --surface: #221B16;
+  --sunken: #2C231D;
+  --field: #1B1511;
+  --line: #3A2E25;
+  --line-strong: #5A4638;
+  --ink: #F2E9DC;
+  --ink-soft: #CBBBA6;
+  --ink-faint: #A99680;
+  --accent: #C49A6C;
+  --accent-hover: #D4AD82;
+  --accent-soft: #3A2D23;
+  --on-accent: #181310;
+  --switch-off: #46382E;
+  --good: #9DB98C;
+  --wait: #DDAA5E;
+  --bad: #E2937D;
+  --backdrop: rgba(10, 8, 6, 0.72);
+  --canvas-dim: #0E0B09;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --chat: #1B1511;
+  --chat-mine: #4A3828;
+}

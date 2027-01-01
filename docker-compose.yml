@@ -1,0 +1,115 @@
+# ==============================================================================
+# WAHA WhatsApp Bot & Bilingual Admin Dashboard — Self-Hosted Stack
+# ==============================================================================
+# Quick Start:
+#   1. Copy .env.example to .env and set your passwords/keys
+#   2. x86_64 servers/PCs: keep default WAHA_IMAGE=devlikeapro/waha:chrome
+#      ARM64 servers (e.g. Raspberry Pi 5): set WAHA_IMAGE=devlikeapro/waha:arm
+#      and run scripts/patch_waha_sound_stickers.py --container waha-bot-waha --restart
+#   3. Run: docker compose up -d --build   (the first time takes a few minutes)
+#   4. Open http://localhost:8080 (or http://<server-ip>:8080)
+#
+# Customizing Host Storage Paths (in .env):
+#   BOT_DATA_DIR=./data/bot              (SQLite DB, assets, cookies)
+#   WAHA_SESSIONS_DIR=./data/waha_sessions  (WhatsApp Web session storage)
+#   YT_PROFILE_DIR=./data/yt_profile     (YouTube persistent Chromium profile)
+# ==============================================================================
+
+services:
+  # 1. Official WAHA (WhatsApp HTTP API)
+  waha:
+    image: ${WAHA_IMAGE:-devlikeapro/waha:chrome}
+    container_name: waha-bot-waha
+    restart: unless-stopped
+    shm_size: "${WAHA_SHM_SIZE:-2gb}"
+    ports:
+      - "${WAHA_BIND_IP:-127.0.0.1}:${WAHA_PORT:-3000}:3000"
+    volumes:
+      - "${WAHA_SESSIONS_DIR:-./data/waha_sessions}:/app/.sessions"
+    environment:
+      WHATSAPP_DEFAULT_ENGINE: "${WHATSAPP_DEFAULT_ENGINE:-WEBJS}"
+      WHATSAPP_RESTART_ALL_SESSIONS: "True"
+      WAHA_API_KEY: "${WAHA_API_KEY:-}"
+      WAHA_NO_API_KEY: "${WAHA_NO_API_KEY:-True}"
+      WAHA_DASHBOARD_ENABLED: "True"
+      WAHA_DASHBOARD_NO_PASSWORD: "${WAHA_DASHBOARD_NO_PASSWORD:-True}"
+      WHATSAPP_SWAGGER_NO_PASSWORD: "${WHATSAPP_SWAGGER_NO_PASSWORD:-True}"
+      WAHA_ZIPPER: "ZIPUNZIP"
+      NODE_OPTIONS: "--max-old-space-size=${WAHA_NODE_MEM_MB:-4096}"
+    networks:
+      - waha-net
+
+  # 2. Official YouTube Proof-of-Origin (PO) Token Provider for yt-dlp
+  bgutil:
+    image: brainicism/bgutil-ytdlp-pot-provider:deno
+    container_name: waha-bot-bgutil
+    restart: unless-stopped
+    networks:
+      - waha-net
+
+  # 3. The browser for the YouTube login (it only runs while somebody uses it)
+  yt-browser:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.yt-browser
+    image: ${YT_BROWSER_IMAGE:-waha-yt-browser:latest}
+    container_name: waha-bot-yt-browser
+    restart: unless-stopped
+    init: true  # tidies up the helper processes Chromium leaves behind
+    shm_size: "1gb"
+    volumes:
+      - "${YT_PROFILE_DIR:-./data/yt_profile}:/data/yt_profile"
+    environment:
+      YT_PROFILE_DIR: "/data/yt_profile"
+      YT_BROWSER_BIND_ALL: "1"
+    networks:
+      - waha-net
+
+  # 4. WAHA Bot Controller & Bilingual Admin Dashboard
+  bot:
+    build: .
+    image: ${BOT_IMAGE:-waha-bot:latest}
+    container_name: waha-bot
+    restart: unless-stopped
+    init: true  # tidies up helper processes, e.g. of a download that was stopped
+    depends_on:
+      - waha
+      - bgutil
+      - yt-browser
+    ports:
+      - "${BOT_BIND_IP:-0.0.0.0}:${BOT_PORT:-8080}:8080"
+    volumes:
+      - "${BOT_DATA_DIR:-./data/bot}:/data"
+    environment:
+      # Internal Docker service links (override in .env only if externalizing a service)
+      WAHA_URL: "${WAHA_URL:-http://waha:3000}"
+      WAHA_WEBHOOK_URL: "${WAHA_WEBHOOK_URL:-http://bot:8080/webhook}"
+      BGUTIL_POT_URL: "${BGUTIL_POT_URL:-http://bgutil:4416}"
+      YT_BROWSER_URL: "${YT_BROWSER_URL:-http://yt-browser:6099}"
+      YT_BROWSER_VNC_HOST: "${YT_BROWSER_VNC_HOST:-yt-browser}"
+      YT_BROWSER_VNC_PORT: "${YT_BROWSER_VNC_PORT:-5999}"
+      BOT_DATA_DIR: "/data"
+      PORT: "8080"
+      HOST: "0.0.0.0"
+      WEB_WORKERS: "${WEB_WORKERS:-4}"
+      TIMEZONE: "${TIMEZONE:-Asia/Riyadh}"
+
+      # User secrets & configuration loaded from .env
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      ADMIN_PHONE_NUMBER: "${ADMIN_PHONE_NUMBER:-}"
+      WAHA_SESSION: "${WAHA_SESSION:-default}"
+      WAHA_API_KEY: "${WAHA_API_KEY:-}"
+      WAHA_DASHBOARD_URL: "${WAHA_DASHBOARD_URL:-http://localhost:3000/dashboard}"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
+      STICKER_PACK_AUTHOR: "${STICKER_PACK_AUTHOR:-}"
+      MENTION_ALL_WHITELIST: "${MENTION_ALL_WHITELIST:-}"
+      SEED_LID_MAP: "${SEED_LID_MAP:-}"
+      TICKET_NOTIFY_SECRET: "${TICKET_NOTIFY_SECRET:-}"
+      TICKET_ALERT_MESSAGE: "${TICKET_ALERT_MESSAGE:-🔔 New support ticket received.}"
+    networks:
+      - waha-net
+
+networks:
+  waha-net:
+    driver: bridge

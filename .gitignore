@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+/env/
+/build/
+/develop-eggs/
+/dist/
+/downloads/
+/eggs/
+.eggs/
+/lib/
+/lib64/
+/parts/
+/sdist/
+/var/
+/wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment Variables & Credentials
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.id_rsa
+*cookies*.txt
+
+# Databases
+*.db
+*.db.bak*
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Docker & Runtime Data Directories
+/data/*
+!/data/.gitkeep
+/assets/*
+!/assets/.gitkeep
+/yt_profile/
+/waha_sessions/
+/temp_audio/
+
+# AI model (downloaded, see README)
+/models/
+
+# IDEs & System
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Archive directory
+/archive/
+/scratch/
+/.agents/

@@ -1,0 +1,29 @@
+<!-- The top of every page: its name, one sentence about it, its search field and its main button. -->
+<header class="page-head" x-ref="head">
+  <div class="title">
+    <h1 x-text="t('page_' + currentTab)"></h1>
+    <p x-text="t('about_' + currentTab)"></p>
+  </div>
+
+  <label class="search" x-show="['commands', 'schedule', 'messages', 'media'].includes(currentTab)">
+    <svg class="icon small"><use href="#i-search"/></svg>
+    <input type="search" x-model="searchTexts[currentTab]" @input="searchSoon()" :placeholder="t('search')" :aria-label="t('search')">
+  </label>
+  <button type="button" class="btn primary" x-show="currentTab === 'commands'" @click="openCreateCommandModal()">
+    <svg class="icon small"><use href="#i-plus"/></svg>
+    <span x-text="t('newCommand')"></span>
+  </button>
+  <button type="button" class="btn primary" x-show="currentTab === 'schedule'" @click="openCreateScheduleModal()">
+    <svg class="icon small"><use href="#i-plus"/></svg>
+    <span x-text="t('newScheduled')"></span>
+  </button>
+</header>
+
+<!-- What went wrong, if something did -->
+<div class="notice" role="alert" x-cloak x-show="connectionLost || tabState[currentTab]?.error">
+  <span>
+    <svg class="icon"><use href="#i-alert"/></svg>
+    <span x-text="connectionLost ? t('errNoConnection') : tabState[currentTab]?.error"></span>
+  </span>
+  <button type="button" class="btn small" @click="pollWahaStatus(); retryTab(currentTab)" x-text="t('tryAgain')"></button>
+</div>

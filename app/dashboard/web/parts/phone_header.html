@@ -1,0 +1,12 @@
+<!-- The bar at the top on a phone: where am I, is WhatsApp connected, and the switch of the bot. -->
+<header class="phone-header">
+  <div>
+    <b x-text="t('page_' + currentTab)"></b>
+    <span class="state"><i class="dot" :class="connection.tone"></i><span x-text="connection.title"></span></span>
+  </div>
+  <span class="phone-bot">
+    <small x-text="t('botSwitch')"></small>
+    <button type="button" class="switch" role="switch" :aria-checked="!!settings.bot_enabled" :aria-label="t('botSwitch')"
+            @click="toggleBotMaster()" :disabled="!canSwitchBot"></button>
+  </span>
+</header>

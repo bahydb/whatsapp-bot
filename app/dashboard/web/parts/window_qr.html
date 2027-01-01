@@ -1,0 +1,28 @@
+<!-- The window with the QR code that links the phone to the bot. -->
+<dialog class="window" tabindex="-1" x-effect="setOpen($el, showQrModal)" @close="$el.open || closeQrModal()" @click.self="closeQrModal()">
+  <header>
+    <h2 x-text="t('linkPhone')"></h2>
+    <button type="button" class="icon-btn" @click="closeQrModal()" :aria-label="t('close')"><svg class="icon"><use href="#i-close"/></svg></button>
+  </header>
+
+  <div class="content">
+    <div class="qr">
+      <span class="spinner" x-show="isBusy('qr') && !qrDataUrl"></span>
+      <img x-show="qrDataUrl" :src="qrDataUrl" :alt="t('linkPhone')" width="240" height="240">
+      <p x-show="!isBusy('qr') && !qrDataUrl" x-text="qrError"></p>
+    </div>
+    <ol class="steps">
+      <li><span x-text="t('qrStep1')"></span></li>
+      <li><span x-text="t('qrStep2')"></span></li>
+      <li><span x-text="t('qrStep3')"></span></li>
+    </ol>
+  </div>
+
+  <footer>
+    <a class="btn quiet" x-show="settings.waha_dashboard_url" :href="settings.waha_dashboard_url" target="_blank" rel="noopener noreferrer" x-text="t('wahaPage')"></a>
+    <button type="button" class="btn" @click="fetchQrCode()" :disabled="isBusy('qr')">
+      <svg class="icon small"><use href="#i-refresh"/></svg>
+      <span x-text="t('newCodeIn', { seconds: qrCountdown })"></span>
+    </button>
+  </footer>
+</dialog>

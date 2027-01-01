@@ -1,0 +1,113 @@
+<!-- Downloading videos: the caption, and the YouTube and Instagram logins on the server. -->
+<div class="stack" data-feature="downloads" x-show="featureTab === 'downloads'">
+  <section class="card section">
+    <header>
+      <h2 x-text="t('downloadsTitle')"></h2>
+      <p x-text="t('downloadsAbout')"></p>
+    </header>
+    <div class="stack">
+      <div class="chips">
+        <span class="chip solid" dir="ltr">YouTube Shorts</span>
+        <span class="chip solid" dir="ltr">Instagram</span>
+        <span class="chip solid" dir="ltr">X (Twitter)</span>
+        <span class="chip solid" dir="ltr">TikTok</span>
+      </div>
+      <label class="field">
+        <span x-text="t('videoCaption')"></span>
+        <input type="text" x-model="settings.video_download_caption" dir="auto">
+        <small x-text="t('videoCaptionHint')"></small>
+      </label>
+    </div>
+  </section>
+
+  <section class="card section">
+    <header>
+      <h2 x-text="t('ytTitle')"></h2>
+      <p x-text="t('ytAbout')"></p>
+      <span class="chip" :class="ytStatus.isGood ? 'solid' : 'warn'">
+        <svg class="icon small"><use :href="ytStatus.isGood ? '#i-check' : '#i-alert'"/></svg>
+        <span x-text="ytStatus.text"></span>
+      </span>
+    </header>
+    <div class="stack">
+      <dl class="facts">
+        <div><dt x-text="t('ytLastRefresh')"></dt><dd x-text="niceDate(settings.youtube_last_refresh_at, true) || '—'"></dd></div>
+        <div><dt x-text="t('ytLastExport')"></dt><dd x-text="niceDate(settings.youtube_last_export_at, true) || '—'"></dd></div>
+        <div><dt x-text="t('ytFailures')"></dt><dd x-text="settings.youtube_consecutive_failures || 0"></dd></div>
+        <div><dt x-text="t('ytProgram')"></dt><dd><bdi x-text="settings.ytdlp_version || '—'"></bdi></dd></div>
+      </dl>
+      <p class="box mono" dir="ltr" x-show="settings.youtube_last_error" x-text="settings.youtube_last_error"></p>
+      <div class="row">
+        <button type="button" class="btn primary" x-show="!ytLiveLoginActive" @click="startYouTubeLiveLogin()" :disabled="isBusy('youtube')">
+          <span class="spinner" x-show="isBusy('youtube')"></span>
+          <span x-text="ytStatus.isGood ? t('ytLoginAgain') : t('ytLogin')"></span>
+        </button>
+        <button type="button" class="btn primary" x-show="ytLiveLoginActive" @click="finishYouTubeLiveLogin()" :disabled="isBusy('youtube')">
+          <span class="spinner" x-show="isBusy('youtube')"></span>
+          <span x-text="t('ytLoginDone')"></span>
+        </button>
+        <button type="button" class="btn" x-show="ytLiveLoginActive" @click="stopYouTubeLiveLogin()" :disabled="isBusy('youtube')" x-text="t('ytCloseBrowser')"></button>
+        <button type="button" class="btn" x-show="!ytLiveLoginActive" @click="refreshYouTubeCookiesNow()" :disabled="isBusy('youtube')" x-text="t('ytRefresh')"></button>
+        <button type="button" class="btn" @click="updateYtdlpNow()" :disabled="isBusy('ytdlp') || isBusy('youtube')">
+          <span class="spinner" x-show="isBusy('ytdlp')"></span>
+          <span x-text="t('ytUpdate')"></span>
+        </button>
+      </div>
+      <template x-if="ytLiveLoginActive && ytNovncUrl">
+        <div>
+          <p class="soft" x-text="t('ytBrowserHint')"></p>
+          <iframe class="browser-view" :src="ytNovncUrl" :title="t('ytTitle')" allow="clipboard-read; clipboard-write"></iframe>
+        </div>
+      </template>
+    </div>
+  </section>
+
+  <section class="card section">
+    <header>
+      <h2 x-text="t('igTitle')"></h2>
+      <p x-text="t('igAbout')"></p>
+      <span class="chip" :class="igStatus.look">
+        <svg class="icon small" x-show="igStatus.icon"><use :href="'#i-' + igStatus.icon"/></svg>
+        <span x-text="igStatus.text"></span>
+      </span>
+    </header>
+    <div class="stack">
+      <dl class="facts" x-show="settings.instagram_checked_at">
+        <div x-show="settings.instagram_account"><dt x-text="t('igAccount')"></dt><dd><bdi x-text="settings.instagram_account"></bdi></dd></div>
+        <div><dt x-text="t('ytLastRefresh')"></dt><dd x-text="niceDate(settings.instagram_checked_at, true)"></dd></div>
+      </dl>
+      <div class="row" x-show="igStatus.isLoggedIn">
+        <button type="button" class="btn" @click="checkInstagramLogin()" :disabled="isBusy('instagram')">
+          <span class="spinner" x-show="isBusy('instagram')"></span>
+          <span x-text="t('ytRefresh')"></span>
+        </button>
+        <button type="button" class="btn quiet" @click="removeInstagramLogin()" :disabled="isBusy('instagram')" x-text="t('igRemove')"></button>
+      </div>
+      <form class="stack" x-show="!igStatus.isLoggedIn" @submit.prevent="logInToInstagram()">
+        <label class="field">
+          <span x-text="t('igSession')"></span>
+          <span class="password" dir="ltr">
+            <input :type="showInstagramLogin ? 'text' : 'password'" x-model="newInstagramLogin" dir="ltr" autocomplete="off" spellcheck="false">
+            <button type="button" class="icon-btn" @click="showInstagramLogin = !showInstagramLogin" :aria-label="t('showPassword')" :aria-pressed="showInstagramLogin"><svg class="icon"><use href="#i-eye"/></svg></button>
+          </span>
+          <small x-text="t('igSessionHint')"></small>
+        </label>
+        <details>
+          <summary class="row">
+            <b x-text="t('igHow')"></b>
+            <svg class="icon small"><use href="#i-down"/></svg>
+          </summary>
+          <ol class="steps box">
+            <template x-for="step in [1, 2, 3, 4, 5]" :key="step"><li><span x-text="t('igStep_' + step)"></span></li></template>
+          </ol>
+        </details>
+        <div class="row">
+          <button type="submit" class="btn primary" :disabled="isBusy('instagram') || !newInstagramLogin.trim()">
+            <span class="spinner" x-show="isBusy('instagram')"></span>
+            <span x-text="t('loginBtn')"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>

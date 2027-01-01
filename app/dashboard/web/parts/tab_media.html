@@ -1,0 +1,39 @@
+<!-- The media library: upload, look at, copy the link of, and delete files. -->
+<div class="tab-page" x-show="isOpen('media')">
+  <button type="button" class="dropzone" x-data="{ over: false }" :class="over && 'over'" @click="$refs.fileInput.click()" :disabled="isBusy('upload')"
+          @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="over = false; uploadFile($event.dataTransfer.files[0])">
+    <span class="spinner" x-show="isBusy('upload')"></span>
+    <svg class="icon" x-show="!isBusy('upload')"><use href="#i-upload"/></svg>
+    <span><b x-text="isBusy('upload') ? t('uploading') : t('dropFile')"></b><small x-text="t('dropFileHint')"></small></span>
+  </button>
+  <input type="file" hidden x-ref="fileInput" :accept="FILE_ENDINGS" @change="handleFileSelect($event)">
+
+  <div class="files">
+    <template x-for="file in visibleMedia" :key="file.id">
+      <article class="card file">
+        <a class="picture" :href="file.url" target="_blank" rel="noopener" :title="file.original_name">
+          <template x-if="isPicture(file)"><img :src="previewUrl(file.filename)" loading="lazy" decoding="async" :alt="file.original_name"></template>
+          <template x-if="!isPicture(file)"><svg class="icon"><use :href="'#i-' + iconOfFile(file)"/></svg></template>
+          <span class="chip solid" x-show="file.used_in_commands" x-text="t('usedBy', { count: file.used_in_commands })"></span>
+        </a>
+        <p dir="auto" :title="file.original_name" x-text="file.original_name"></p>
+        <div class="spread">
+          <span dir="ltr" x-text="file.formatted_size"></span>
+          <span class="tools">
+            <button type="button" class="icon-btn" @click="copyFileLink(file.url)" :title="t('copyLink')" :aria-label="t('copyLink')"><svg class="icon small"><use href="#i-link"/></svg></button>
+            <button type="button" class="icon-btn delete" @click="deleteMedia(file.id)" :disabled="isBusy('file' + file.id)" :title="t('delete')" :aria-label="t('delete')"><svg class="icon small"><use href="#i-trash"/></svg></button>
+          </span>
+        </div>
+      </article>
+    </template>
+  </div>
+
+  <div class="more" x-show="filteredMedia.length > visibleMedia.length">
+    <button type="button" class="btn" @click="mediaLimit += 60" x-text="t('showMore', { shown: visibleMedia.length, total: filteredMedia.length })"></button>
+  </div>
+  <div class="empty" x-show="!filteredMedia.length">
+    <svg class="icon"><use href="#i-image"/></svg>
+    <h2 x-text="mediaList.length ? t('nothingFound') : t('noFiles')"></h2>
+    <p x-show="!mediaList.length" x-text="t('noFilesAbout')"></p>
+  </div>
+</div>

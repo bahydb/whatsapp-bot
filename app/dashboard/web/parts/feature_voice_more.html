@@ -1,0 +1,76 @@
+<!-- Voice messages: the settings that are rarely needed, and the list of the latest results. -->
+<details class="card" x-ref="voiceMore">
+  <summary class="spread"><h2 x-text="t('rareSettings')"></h2><svg class="icon"><use href="#i-down"/></svg></summary>
+  <div class="fields" style="margin-top: 20px">
+    <label class="field">
+      <span x-text="t('voiceWord')"></span>
+      <input type="text" x-model="settings.transcribe_command_trigger" dir="auto">
+      <small x-text="t('voiceWordHint')"></small>
+    </label>
+    <label class="field">
+      <span x-text="t('requestsPerMinute')"></span>
+      <input type="number" required min="1" max="15" dir="ltr" x-model.number="settings.gemini_max_rpm">
+      <small x-text="t('requestsPerMinuteHint')"></small>
+    </label>
+    <label class="field">
+      <span x-text="t('voiceModel')"></span>
+      <input type="text" dir="ltr" x-model="settings.gemini_transcribe_model" list="geminiModels">
+      <small x-text="t('voiceModelHint')"></small>
+    </label>
+    <label class="field">
+      <span x-text="t('mergeModel')"></span>
+      <input type="text" dir="ltr" x-model="settings.gemini_merge_model" list="geminiModels">
+      <small x-text="t('mergeModelHint')"></small>
+    </label>
+    <label class="field">
+      <span x-text="t('onePieceUpTo')"></span>
+      <input type="number" required min="1" step="any" dir="ltr" x-model.number="settings.transcribe_single_max_seconds">
+      <small x-text="t('onePieceUpToHint')"></small>
+    </label>
+    <label class="field">
+      <span x-text="t('pieceLength')"></span>
+      <input type="number" required min="1" step="any" dir="ltr" x-model.number="settings.transcribe_chunk_seconds">
+      <small x-text="t('pieceLengthHint')"></small>
+    </label>
+    <label class="field">
+      <span x-text="t('piecesAtOnce')"></span>
+      <input type="number" required min="1" max="10" dir="ltr" x-model.number="settings.transcribe_max_concurrency">
+      <small x-text="t('fromTo', { from: 1, to: 10 })"></small>
+    </label>
+  </div>
+  <datalist id="geminiModels">
+    <option value="gemini-3-flash-preview"></option>
+    <option value="gemini-3.8-flash"></option>
+    <option value="gemini-3.5-flash"></option>
+  </datalist>
+</details>
+
+<details class="card" @toggle="$el.open && fetchTranscriptionHistory()">
+  <summary class="spread"><h2 x-text="t('latestVoice')"></h2><svg class="icon"><use href="#i-down"/></svg></summary>
+  <div style="margin-top: 20px">
+    <span class="spinner" x-show="isBusy('history') && !transcriptionHistory.length"></span>
+    <p class="soft" x-show="!isBusy('history') && !transcriptionHistory.length" x-text="t('latestVoiceEmpty')"></p>
+    <ul class="list">
+      <template x-for="item in transcriptionHistory" :key="item.id">
+        <li style="display: block">
+          <p dir="auto" x-text="item.final_transcript"></p>
+          <div class="chips" style="margin-top: 8px">
+            <span class="chip" dir="ltr" x-text="item.formatted_time"></span>
+            <span class="chip" x-text="t('seconds', { count: Math.round(item.duration) })"></span>
+            <span class="chip" x-text="item.is_arabic ? t('arabic') : t('notArabic')"></span>
+            <span class="chip" x-show="item.similarity !== null" x-text="t('agreed', { percent: Math.round(item.similarity * 100) })"></span>
+            <span class="chip" x-text="judgeText(item.judge_action)"></span>
+            <span class="chip" x-text="t('tookSeconds', { count: item.latency_seconds })"></span>
+          </div>
+          <details style="margin-top: 8px">
+            <summary class="soft"><small x-text="t('bothVersions')"></small></summary>
+            <div class="two" style="margin-top: 8px">
+              <div class="box"><small class="soft" x-text="t('firstVersion')"></small><p dir="auto" x-text="item.pass_a || '—'"></p></div>
+              <div class="box"><small class="soft" x-text="t('secondVersion')"></small><p dir="auto" x-text="item.pass_b || '—'"></p></div>
+            </div>
+          </details>
+        </li>
+      </template>
+    </ul>
+  </div>
+</details>

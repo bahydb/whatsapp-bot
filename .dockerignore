@@ -1,0 +1,47 @@
+# Git & local agent files
+.git/
+.gitignore
+.agents/
+.vscode/
+.idea/
+
+# Python caches & virtualenvs
+__pycache__/
+**/__pycache__/
+*.py[cod]
+**/*.py[cod]
+*$py.class
+**/*$py.class
+.pytest_cache/
+venv/
+.venv/
+env/
+archive/
+scratch/
+
+# Secrets, SSH keys, and runtime user data (NEVER bake into public images)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.id_rsa
+*.db
+*.db-*
+*.db.bak*
+*.sqlite
+*.sqlite3
+*cookies*.txt
+assets/
+data/
+waha_sessions/
+yt_profile/
+temp_audio/
+models/
+
+# Tests & owner-only host helpers
+tests/
+pytest.ini
+scripts/notify_admin.py
+scripts/probe_*.py
+scripts/run_live_*.py

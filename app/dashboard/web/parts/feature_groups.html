@@ -1,0 +1,31 @@
+<!-- Tools for groups: mention everybody. -->
+<div class="stack" data-feature="groups" x-show="featureTab === 'groups'">
+  <section class="card section">
+    <header>
+      <h2 x-text="t('mentionAll')"></h2>
+      <p x-text="t('mentionAllAbout')"></p>
+    </header>
+    <div>
+      <label class="option">
+        <span><b x-text="t('mentionAllEveryone')"></b><small x-text="settings.mention_all_allow_all_members ? t('mentionAllOn') : t('mentionAllOff')"></small></span>
+        <input type="checkbox" class="switch" role="switch" x-model="settings.mention_all_allow_all_members">
+      </label>
+    </div>
+  </section>
+
+  <section class="card section">
+    <header>
+      <h2 x-text="t('groupCommands')"></h2>
+      <p x-text="t('groupCommandsAbout')"></p>
+    </header>
+    <div>
+      <p class="option"><span><b><bdi x-text="t('banCommand')"></bdi></b><small x-text="t('banAbout')"></small></span></p>
+      <p class="option"><span><b><bdi x-text="t('unbanCommand')"></bdi></b><small x-text="t('unbanAbout')"></small></span></p>
+      <p class="option"><span><b><bdi x-text="t('saveCommand')"></bdi></b><small x-text="t('saveAbout')"></small></span></p>
+      <div class="option">
+        <small x-text="t('allCommandsAbout')"></small>
+        <button type="button" class="btn small" @click="openTexts('')" x-text="t('open')"></button>
+      </div>
+    </div>
+  </section>
+</div>

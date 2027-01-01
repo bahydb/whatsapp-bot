@@ -1,0 +1,11 @@
+<!-- "Are you sure?" Opened by askConfirm() in js/helpers.js. -->
+<dialog class="window" x-effect="setOpen($el, confirmModal.open)" @close="$el.open || resolveConfirm(false)" @click.self="resolveConfirm(false)">
+  <div class="content stack">
+    <h2 x-text="confirmModal.title"></h2>
+    <p class="soft" x-text="confirmModal.message"></p>
+  </div>
+  <footer>
+    <button type="button" class="btn" @click="resolveConfirm(false)" x-text="t('cancel')"></button>
+    <button type="button" class="btn danger" @click="resolveConfirm(true)" x-text="confirmModal.confirmLabel"></button>
+  </footer>
+</dialog>

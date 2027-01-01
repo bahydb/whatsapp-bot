@@ -1,0 +1,38 @@
+<!-- The fields that only a countdown or a "repeat" answer has (part of the window of a command). -->
+<!-- include: parts/window_command_countdown.html -->
+
+<div class="stack" x-show="commandForm.response_type === 'copy_command'">
+  <p class="soft" x-text="t('echoAbout')"></p>
+  <div class="fields">
+    <label class="field">
+      <span x-text="t('echoPosition')"></span>
+      <select x-model="commandForm.copy_position">
+        <option value="middle" x-text="t('echoMiddle')"></option>
+        <option value="start" x-text="t('echoStart')"></option>
+        <option value="end" x-text="t('echoEnd')"></option>
+      </select>
+    </label>
+    <label class="field">
+      <span x-text="t('echoWrap')"></span>
+      <select x-model="commandForm.copy_wrap">
+        <option value="none" x-text="t('echoNoWrap')"></option>
+        <option value="parentheses">( )</option>
+        <option value="brackets">[ ]</option>
+        <option value="curly">{ }</option>
+        <option value="quotes">" "</option>
+      </select>
+    </label>
+    <label class="field" x-show="commandForm.copy_position !== 'start'">
+      <span x-text="t('echoBefore')"></span>
+      <input type="text" x-model="commandForm.copy_prefix" dir="auto">
+    </label>
+    <label class="field" x-show="commandForm.copy_position !== 'end'">
+      <span x-text="t('echoAfter')"></span>
+      <input type="text" x-model="commandForm.copy_suffix" dir="auto">
+    </label>
+  </div>
+  <label class="option">
+    <b x-text="t('echoSpace')"></b>
+    <input type="checkbox" class="switch" role="switch" x-model="commandForm.copy_space">
+  </label>
+</div>

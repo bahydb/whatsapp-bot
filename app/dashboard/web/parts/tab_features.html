@@ -1,0 +1,20 @@
+<!-- The settings of the ready-made features. One tab for each; the list is in js/menu.js. -->
+<div class="tab-page" x-show="isOpen('features')">
+  <div class="tabs" role="tablist">
+    <template x-for="feature in features" :key="feature.key">
+      <button type="button" class="tab" role="tab" :aria-selected="featureTab === feature.key" @click="featureTab = feature.key"
+              x-effect="keepInView($el, currentTab === 'features' && featureTab === feature.key)">
+        <svg class="icon"><use :href="'#i-' + feature.icon"/></svg>
+        <span x-text="t('feature_' + feature.key)"></span>
+      </button>
+    </template>
+  </div>
+
+  <div class="turn">
+    <!-- include: parts/feature_stickers.html -->
+    <!-- include: parts/feature_downloads.html -->
+    <!-- include: parts/feature_voice.html -->
+    <!-- include: parts/feature_summaries.html -->
+    <!-- include: parts/feature_groups.html -->
+  </div>
+</div>

@@ -1,0 +1,51 @@
+<!-- Summaries: on or off, for whom, and how many. -->
+<div class="stack" data-feature="summaries" x-show="featureTab === 'summaries'">
+  <div class="notice" role="status" x-show="!settings.has_gemini_api_key">
+    <span>
+      <svg class="icon"><use href="#i-alert"/></svg>
+      <span x-text="t('summaryNeedsKey')"></span>
+    </span>
+    <button type="button" class="btn small" @click="featureTab = 'voice'" x-text="t('addGeminiKey')"></button>
+  </div>
+
+  <section class="card section">
+    <header>
+      <h2 x-text="t('summaryTitle')"></h2>
+      <p x-text="t('summaryAbout')"></p>
+    </header>
+    <div>
+      <label class="option">
+        <b x-text="t('featureOn')"></b>
+        <input type="checkbox" class="switch" role="switch" x-model="settings.summary_enabled">
+      </label>
+      <label class="option">
+        <span><b x-text="t('adminsOnly')"></b><small x-text="t('adminsOnlyAbout')"></small></span>
+        <input type="checkbox" class="switch" role="switch" x-model="settings.summary_admin_only">
+      </label>
+    </div>
+  </section>
+
+  <section class="card section">
+    <header>
+      <h2 x-text="t('summaryLimits')"></h2>
+      <p x-text="t('summaryLimitsAbout')"></p>
+    </header>
+    <div class="fields">
+      <label class="field">
+        <span x-text="t('summaryPerPerson')"></span>
+        <input type="number" required min="0" max="100" dir="ltr" x-model.number="settings.summary_user_limit">
+        <small x-text="t('summaryPerPersonHint')"></small>
+      </label>
+      <label class="field">
+        <span x-text="t('summaryWindow')"></span>
+        <input type="number" required min="1" max="1440" dir="ltr" x-model.number="settings.summary_user_window_minutes">
+        <small x-text="Number(settings.summary_user_limit) ? t('summaryRule', { count: settings.summary_user_limit, minutes: settings.summary_user_window_minutes }) : t('summaryNoRule')"></small>
+      </label>
+      <label class="field">
+        <span x-text="t('summaryLongest')"></span>
+        <input type="number" required min="0.5" max="60" step="any" dir="ltr" x-model.number="summaryMinutes">
+        <small x-text="t('fromTo', { from: '0.5', to: 60 })"></small>
+      </label>
+    </div>
+  </section>
+</div>

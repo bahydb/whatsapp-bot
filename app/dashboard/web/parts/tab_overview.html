@@ -1,0 +1,114 @@
+<!-- Overview: is everything running, the most important switches, numbers, and a way to every feature. -->
+<div class="tab-page stack" x-show="isOpen('overview')">
+
+  <!-- WhatsApp: what the status means, and only the buttons that help now -->
+  <section class="card connection" :class="connection.tone">
+    <span class="sign"><svg class="icon"><use :href="'#i-' + connection.icon"/></svg></span>
+    <div>
+      <h2 x-text="connection.title"></h2>
+      <p x-text="connection.text"></p>
+    </div>
+    <div class="row">
+      <button type="button" class="btn primary" x-show="connection.key === 'SCAN_QR_CODE'" @click="openQrModal()">
+        <svg class="icon small"><use href="#i-qr"/></svg><span x-text="t('showQr')"></span>
+      </button>
+      <button type="button" class="btn primary" x-show="connection.key === 'OFF'" @click="toggleBotMaster()" :disabled="!canSwitchBot" x-text="t('switchOn')"></button>
+      <button type="button" class="btn primary" x-show="connection.key === 'NO_ANSWER'" @click="pollWahaStatus()" x-text="t('checkAgain')"></button>
+      <button type="button" class="btn primary" x-show="connection.key === 'STOPPED'" @click="startWahaSession()" :disabled="isBusy('whatsapp')">
+        <svg class="icon small"><use href="#i-play"/></svg><span x-text="t('start')"></span>
+      </button>
+      <button type="button" class="btn" :class="connection.key === 'FAILED' && 'primary'" x-show="isWahaRunning" @click="restartWahaEngine()" :disabled="isBusy('whatsapp')">
+        <svg class="icon small"><use href="#i-refresh"/></svg><span x-text="t('restart')"></span>
+      </button>
+      <button type="button" class="btn" x-show="isWahaRunning" @click="stopWahaSession()" :disabled="isBusy('whatsapp')">
+        <svg class="icon small"><use href="#i-stop"/></svg><span x-text="t('stop')"></span>
+      </button>
+    </div>
+    <dl class="facts">
+      <div><dt x-text="t('waPhone')"></dt><dd><bdi dir="ltr" x-text="wahaStatus.phone ? '+' + wahaStatus.phone : '—'"></bdi></dd></div>
+      <div><dt x-text="t('waName')"></dt><dd><bdi x-text="wahaStatus.push_name || '—'"></bdi></dd></div>
+      <div><dt x-text="t('waSession')"></dt><dd><bdi x-text="wahaStatus.session_name || '—'"></bdi></dd></div>
+      <div><dt x-text="t('waEngine')"></dt><dd><bdi x-text="wahaStatus.engine || '—'"></bdi></dd></div>
+    </dl>
+  </section>
+
+  <!-- For a new owner: what is still missing -->
+  <section class="card" x-show="showFirstSteps">
+    <header class="spread">
+      <h2 x-text="t('firstSteps')"></h2>
+      <button type="button" class="icon-btn" @click="hideFirstSteps()" :aria-label="t('close')"><svg class="icon"><use href="#i-close"/></svg></button>
+    </header>
+    <ul class="links">
+      <template x-for="step in firstSteps" :key="step.key">
+        <li :class="step.done && 'done'">
+          <button type="button" @click="step.open()" :disabled="step.done">
+            <svg class="icon"><use :href="step.done ? '#i-check' : '#i-' + step.icon"/></svg>
+            <span class="grow"><b x-text="t('step_' + step.key)"></b><small x-text="t('stepAbout_' + step.key)"></small></span>
+            <svg class="icon flip" x-show="!step.done"><use href="#i-next"/></svg>
+          </button>
+        </li>
+      </template>
+    </ul>
+  </section>
+
+  <div class="tiles-row">
+    <button type="button" class="card tile" @click="switchTab('commands')">
+      <span><svg class="icon"><use href="#i-chat"/></svg><span x-text="t('page_commands')"></span></span>
+      <b x-text="commands.length"></b>
+      <small x-text="t('switchedOn', { count: commands.filter((cmd) => cmd.is_active).length })"></small>
+    </button>
+    <button type="button" class="card tile" @click="switchTab('media')">
+      <span><svg class="icon"><use href="#i-image"/></svg><span x-text="t('page_media')"></span></span>
+      <b x-text="mediaCount"></b>
+      <small x-text="t('filesUse', { size: storageInfo.assets_used_formatted || '0 B' })"></small>
+    </button>
+    <button type="button" class="card tile" @click="switchTab('blacklist')">
+      <span><svg class="icon"><use href="#i-ban"/></svg><span x-text="t('page_blacklist')"></span></span>
+      <b x-text="blacklist.length"></b>
+      <small x-text="t('bannedNumbers')"></small>
+    </button>
+    <div class="card tile">
+      <span><svg class="icon"><use href="#i-server"/></svg><span x-text="t('serverDisk')"></span></span>
+      <b><bdi dir="ltr" x-text="Math.round(storageInfo.host_percent_used || 0) + '%'"></bdi></b>
+      <small x-text="t('diskFree', { free: storageInfo.host_free_formatted || '—', total: storageInfo.host_total_formatted || '—' })"></small>
+    </div>
+  </div>
+
+  <div class="two">
+    <section class="card stack">
+      <h2 x-text="t('whoGetsAnswers')"></h2>
+      <div>
+        <div class="option">
+          <span><b x-text="t('botSwitch')"></b><small x-text="settings.bot_enabled ? t('botOnAbout') : t('botOffAbout')"></small></span>
+          <button type="button" class="switch" role="switch" :aria-checked="!!settings.bot_enabled" :aria-label="t('botSwitch')"
+                  @click="toggleBotMaster()" :disabled="!canSwitchBot"></button>
+        </div>
+        <div class="option">
+          <span><b x-text="t('groupsSwitch')"></b><small x-text="settings.reply_in_groups ? t('groupsOnAbout') : t('groupsOffAbout')"></small></span>
+          <button type="button" class="switch" role="switch" :aria-checked="!!settings.reply_in_groups" :aria-label="t('groupsSwitch')"
+                  @click="toggleGroups()" :disabled="isBusy('groups')"></button>
+        </div>
+        <div class="option">
+          <span><b x-text="t('syncTitle')"></b><small x-text="t('syncAbout')"></small></span>
+          <button type="button" class="btn small" @click="syncWebhook()" :disabled="isBusy('whatsapp')" x-text="t('syncBtn')"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card stack">
+      <h2 x-text="t('page_features')"></h2>
+      <ul class="links">
+        <template x-for="feature in features" :key="feature.key">
+          <li>
+            <button type="button" @click="openFeature(feature.key)">
+              <svg class="icon"><use :href="'#i-' + feature.icon"/></svg>
+              <b class="grow" x-text="t('feature_' + feature.key)"></b>
+              <span class="chip" :class="feature.look" x-text="feature.state"></span>
+              <svg class="icon small flip faint"><use href="#i-next"/></svg>
+            </button>
+          </li>
+        </template>
+      </ul>
+    </section>
+  </div>
+</div>

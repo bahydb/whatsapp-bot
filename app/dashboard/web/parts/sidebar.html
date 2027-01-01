@@ -1,0 +1,37 @@
+<!-- The menu at the side of the page on a computer. The list of pages is in js/menu.js. -->
+<aside class="sidebar">
+  <div class="brand">
+    <span class="logo"><svg class="icon"><use href="#i-chat"/></svg></span>
+    <div>
+      <b x-text="t('appTitle')"></b>
+      <span class="state"><i class="dot" :class="connection.tone"></i><span x-text="connection.title"></span></span>
+    </div>
+  </div>
+
+  <div class="option box">
+    <b x-text="t('botSwitch')"></b>
+    <button type="button" class="switch" role="switch" :aria-checked="!!settings.bot_enabled" :aria-label="t('botSwitch')"
+            @click="toggleBotMaster()" :disabled="!canSwitchBot"></button>
+  </div>
+
+  <nav class="menu" :aria-label="t('menuLabel')">
+    <template x-for="page in pages" :key="page.key">
+      <button type="button" @click="switchTab(page.key)" :aria-current="currentTab === page.key && 'page'">
+        <svg class="icon"><use :href="'#i-' + page.icon"/></svg>
+        <span x-text="t('page_' + page.key)"></span>
+        <span class="count" x-show="page.count" x-text="page.count"></span>
+      </button>
+    </template>
+  </nav>
+
+  <footer>
+    <bdi x-text="currentUsername"></bdi>
+    <div class="tools">
+      <button type="button" class="icon-btn" @click="toggleTheme()" :title="theme === 'dark' ? t('lightMode') : t('darkMode')" :aria-label="theme === 'dark' ? t('lightMode') : t('darkMode')">
+        <svg class="icon"><use :href="theme === 'dark' ? '#i-sun' : '#i-moon'"/></svg>
+      </button>
+      <button type="button" class="icon-btn language" @click="toggleLanguage()" x-text="t('otherLanguageShort')" :title="t('otherLanguage')"></button>
+      <button type="button" class="icon-btn" @click="logout()" :title="t('logout')" :aria-label="t('logout')"><svg class="icon flip"><use href="#i-logout"/></svg></button>
+    </div>
+  </footer>
+</aside>

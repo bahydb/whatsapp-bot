@@ -1,0 +1,223 @@
+"""Texts of the AI features: voice notes to text, and summaries."""
+
+from app.bot_texts.definitions import BotMessage
+
+VOICE_AND_SUMMARY_TEXTS = [
+    BotMessage(
+        key="err_transcribe_no_media",
+        name="تفريغ الصوت: عدم وجود تسجيل صوتي",
+        name_en="Transcription: No Audio Message",
+        description="رسالة الخطأ عند استخدام اكتبها بدون الرد على تسجيل صوتي",
+        description_en="Error when transcription command is called without replying to a voice note or audio",
+        default_text=(
+            "⚠️ يرجى الرد (Quote/Reply) على رسالة صوتية أو مقطع صوتي باستخدام الأمر `-اكتبها` "
+            "لتفريغ محتواه إلى نص مكتوب."
+        ),
+        default_text_en="⚠️ Please reply to a voice note or audio file with `-transcribe`.",
+    ),
+    BotMessage(
+        key="err_transcribe_unsupported",
+        name="تفريغ الصوت: وسائط غير مدعومة",
+        name_en="Transcription: Unsupported Media",
+        description="رسالة الخطأ عند الرد على صورة أو فيديو بأمر اكتبها",
+        description_en="Error when transcription command is called on unsupported media such as images or videos",
+        default_text=(
+            "⚠️ الرسالة التي تم الرد عليها ليست مقطعاً صوتياً. "
+            "يرجى الرد على تسجيل صوتي (Voice Note) أو ملف صوتي."
+        ),
+        default_text_en="⚠️ The replied message is not an audio file or voice note. Please reply to a voice note or audio message.",
+    ),
+    BotMessage(
+        key="err_transcribe_no_key",
+        name="تفريغ الصوت: مفتاح Gemini مفقود",
+        name_en="Transcription: Gemini API Key Missing",
+        description="رسالة التنبيه لعدم ضبط مفتاح Gemini API في لوحة التحكم",
+        description_en="Alert that Gemini API key is not configured in the dashboard",
+        default_text=(
+            "⚠️ لم تتم إضافة مفتاح Gemini API بعد. "
+            "يرجى إضافته من لوحة التحكم (الميزات ← الصوت إلى نص) لتفعيل ميزة التفريغ."
+        ),
+        default_text_en="⚠️ Gemini API key is not configured yet. Please add your key on the dashboard (Features > Voice to text).",
+    ),
+    BotMessage(
+        key="err_transcribe_download",
+        name="تفريغ الصوت: تعذر تحميل المقطع",
+        name_en="Transcription: Download Failed",
+        description="رسالة الخطأ عندما لا يسلّم واتساب المقطع الصوتي للبوت",
+        description_en="Error when WhatsApp does not hand over the voice note",
+        default_text="❌ تعذر تحميل المقطع الصوتي من واتساب. يرجى التأكد من أن المقطع تم تحميله على الهاتف وإعادة المحاولة.",
+        default_text_en="❌ I couldn't get this voice note from WhatsApp. Make sure it is downloaded on the phone and try again.",
+    ),
+    BotMessage(
+        key="err_transcribe_format",
+        name="تفريغ الصوت: صيغة غير مدعومة",
+        name_en="Transcription: Unreadable File",
+        description="رسالة الخطأ عندما لا يمكن قراءة الملف الصوتي",
+        description_en="Error when the audio file cannot be read",
+        default_text="❌ تعذر معالجة تنسيق المقطع الصوتي.",
+        default_text_en="❌ I can't read this audio format.",
+    ),
+    BotMessage(
+        key="err_transcribe_too_short",
+        name="تفريغ الصوت: المقطع قصير جداً",
+        name_en="Transcription: Clip Too Short",
+        description="رسالة الخطأ عندما يكون المقطع الصوتي فارغاً أو قصيراً جداً",
+        description_en="Error when the audio clip is empty or very short",
+        default_text="⚠️ المقطع الصوتي قصير جداً أو فارغ.",
+        default_text_en="⚠️ Audio clip is too short or empty.",
+    ),
+    BotMessage(
+        key="err_transcribe_duration_exceeded",
+        name="تفريغ الصوت: تجاوز الحد الأقصى للمدة",
+        name_en="Transcription: Duration Limit Exceeded",
+        description="رسالة الخطأ عند تجاوز مدة المقطع الحد المسموح به",
+        description_en="Error when audio message exceeds maximum configured length",
+        default_text=(
+            "⚠️ المقطع الصوتي طويل جداً ({length}).\n"
+            "الحد الأقصى المسموح به حالياً هو {limit}."
+        ),
+        default_text_en=(
+            "⚠️ Audio clip is too long ({length}).\n"
+            "Current maximum allowed duration is {limit}."
+        ),
+        placeholders=("{length}", "{limit}", "{duration_min}", "{duration_sec}", "{max_min}", "{min}", "{sec}"),
+    ),
+    BotMessage(
+        key="err_transcribe_no_speech",
+        name="تفريغ الصوت: لم يتم التعرف على كلام",
+        name_en="Transcription: Voice Unclear Notice",
+        description="رسالة التنبيه عند كون المقطع صامتاً أو غير واضح",
+        description_en="Notice sent when the audio clip is silent or unclear",
+        default_text="⚠️ الصوت غير واضح",
+        default_text_en="⚠️ Audio is unclear",
+    ),
+    BotMessage(
+        key="transcribe_unclear_note",
+        name="تنبيه عدم وضوح الصوت بعد أقرب تفريغ",
+        name_en="Transcription: Unclear Audio Note",
+        description="رسالة قصيرة تُرسل بعد أقرب تفريغ متاح عندما يكون الصوت غير واضح",
+        description_en="Short follow-up note sent after best-effort transcript when voice is unclear",
+        default_text="⚠️ الصوت غير واضح",
+        default_text_en="⚠️ Audio is unclear",
+    ),
+    BotMessage(
+        key="transcribe_incomplete_note",
+        name="تنبيه نقص جزء من التفريغ",
+        name_en="Transcription: Missing Part Note",
+        description="رسالة قصيرة بعد تفريغ مقطع طويل عندما يتعذر تفريغ جزء منه",
+        description_en="Short follow-up note when a part of a long recording could not be transcribed",
+        default_text="⚠️ تعذّر تفريغ جزء من المقطع، لذلك النص غير كامل.",
+        default_text_en="⚠️ One part could not be transcribed, so the text is not complete.",
+    ),
+    BotMessage(
+        key="err_transcribe_failed",
+        name="تفريغ الصوت: تعذر التفريغ",
+        name_en="Transcription: Service Error",
+        description="رسالة الخطأ عند فشل الاتصال بخدمة التفريغ أو استهلاك الحد اليومي",
+        description_en="Error when transcription service fails or quota is exhausted",
+        default_text="❌ تعذر تفريغ المقطع الصوتي حالياً. يرجى المحاولة لاحقاً.",
+        default_text_en="❌ Failed to transcribe the audio right now. Please try again later.",
+    ),
+    BotMessage(
+        key="summary_queued",
+        name="التلخيص: في الانتظار",
+        name_en="Summary: Waiting in Line",
+        description="رسالة تُرسل عند طلب ملخص أثناء تنفيذ ملخص آخر في نفس المحادثة",
+        description_en="Sent when a summary is requested while another one is running in the same chat",
+        default_text="⏳ يوجد ملخص قيد التنفيذ. سأبدأ بطلبك بعد الانتهاء مما قبله (قبلك: {ahead}).",
+        default_text_en="⏳ Another summary is in progress. I will start yours when the ones before it are done (ahead of you: {ahead}).",
+        placeholders=("{ahead}",),
+    ),
+    BotMessage(
+        key="err_summary_no_target",
+        name="التلخيص: لم يتم الرد على رسالة",
+        name_en="Summary: No Message Quoted",
+        description="رسالة أمر -لخصها: لم يتم الرد على رسالة",
+        description_en="Reply of the -summarize command: no message quoted",
+        default_text="⚠️ يرجى الرد على رسالة نصية أو صوتية أو صورة أو فيديو بالأمر `-لخصها`.",
+        default_text_en="⚠️ Please reply to a text, voice, image, or video message with `-summarize`.",
+    ),
+    BotMessage(
+        key="err_summary_unsupported",
+        name="التلخيص: نوع غير مدعوم",
+        name_en="Summary: Unsupported Message",
+        description="رسالة أمر -لخصها: نوع غير مدعوم",
+        description_en="Reply of the -summarize command: unsupported message",
+        default_text="⚠️ لا يمكن تلخيص هذا النوع. المدعوم: النصوص والرسائل الصوتية والصور والفيديوهات.",
+        default_text_en="⚠️ This type cannot be summarized. Supported: text, voice, images, and videos.",
+    ),
+    BotMessage(
+        key="err_summary_too_short",
+        name="التلخيص: رسالة قصيرة",
+        name_en="Summary: Message Too Short",
+        description="رسالة أمر -لخصها: رسالة قصيرة",
+        description_en="Reply of the -summarize command: message too short",
+        default_text="ℹ️ الرسالة قصيرة ولا تحتاج إلى تلخيص.",
+        default_text_en="ℹ️ This message is too short to summarize.",
+    ),
+    BotMessage(
+        key="err_summary_too_long",
+        name="التلخيص: تجاوز الحد الأقصى للمدة",
+        name_en="Summary: Duration Limit Exceeded",
+        description="رسالة أمر -لخصها: تجاوز الحد الأقصى للمدة",
+        description_en="Reply of the -summarize command: duration limit exceeded",
+        default_text="⚠️ المقطع طويل جداً ({minutes} دقيقة). الحد الأقصى للتلخيص هو {max_min} دقيقة.",
+        default_text_en="⚠️ This recording is too long ({minutes} min). The limit for summaries is {max_min} minutes.",
+        placeholders=("{minutes}", "{max_min}"),
+    ),
+    BotMessage(
+        key="err_summary_too_large",
+        name="التلخيص: حجم الملف كبير",
+        name_en="Summary: File Too Large",
+        description="رسالة أمر -لخصها: حجم الملف كبير",
+        description_en="Reply of the -summarize command: file too large",
+        default_text="⚠️ حجم الملف كبير جداً ولا يمكن تلخيصه.",
+        default_text_en="⚠️ This file is too large to summarize.",
+    ),
+    BotMessage(
+        key="err_summary_rate_limited",
+        name="التلخيص: تجاوز عدد الطلبات",
+        name_en="Summary: Personal Limit Reached",
+        description="رسالة أمر -لخصها: تجاوز عدد الطلبات",
+        description_en="Reply of the -summarize command: personal limit reached",
+        default_text="⏳ وصلت إلى حد التلخيص ({limit} كل {window} دقيقة). حاول مجدداً بعد {wait} دقيقة.",
+        default_text_en="⏳ You have reached the summary limit ({limit} every {window} min). Try again in {wait} min.",
+        placeholders=("{limit}", "{window}", "{wait}"),
+    ),
+    BotMessage(
+        key="err_summary_nothing",
+        name="التلخيص: لا يوجد محتوى واضح",
+        name_en="Summary: Nothing to Summarize",
+        description="رسالة أمر -لخصها: لا يوجد محتوى واضح",
+        description_en="Reply of the -summarize command: nothing to summarize",
+        default_text="⚠️ لم أجد كلاماً أو محتوى واضحاً لتلخيصه.",
+        default_text_en="⚠️ I could not find any clear content to summarize.",
+    ),
+    BotMessage(
+        key="err_summary_media",
+        name="التلخيص: تعذر تحميل الوسائط",
+        name_en="Summary: Media Unavailable",
+        description="رسالة أمر -لخصها: تعذر تحميل الوسائط",
+        description_en="Reply of the -summarize command: media unavailable",
+        default_text="❌ تعذر تحميل الملف من واتساب أو قراءته. حاول إعادة إرساله.",
+        default_text_en="❌ The file could not be downloaded from WhatsApp or read. Try sending it again.",
+    ),
+    BotMessage(
+        key="err_summary_no_key",
+        name="التلخيص: مفتاح Gemini مفقود",
+        name_en="Summary: Gemini API Key Missing",
+        description="رسالة أمر -لخصها: مفتاح Gemini مفقود",
+        description_en="Reply of the -summarize command: gemini api key missing",
+        default_text="⚠️ لم يتم ضبط مفتاح Gemini API في لوحة التحكم بعد.",
+        default_text_en="⚠️ The Gemini API key is not configured in the dashboard yet.",
+    ),
+    BotMessage(
+        key="err_summary_failed",
+        name="التلخيص: تعذر التلخيص",
+        name_en="Summary: Service Error",
+        description="رسالة أمر -لخصها: تعذر التلخيص",
+        description_en="Reply of the -summarize command: service error",
+        default_text="❌ تعذر التلخيص حالياً. يرجى المحاولة بعد قليل.",
+        default_text_en="❌ The summary could not be made right now. Please try again shortly.",
+    ),
+]

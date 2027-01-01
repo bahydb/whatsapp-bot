@@ -1,0 +1,164 @@
+/*
+  How things move. One rule: when somebody presses something, nothing on the page jumps.
+  Everything takes 0.1 to 0.3 seconds, closes the way it opened, and nothing moves by itself.
+  Lists, boxes and pages need a little JavaScript, see js/movement.js. "Reduce motion" is in base.css.
+*/
+
+:root {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);     /* everything that moves: starts at once, lands softly */
+  --turn: cubic-bezier(0.3, 1.35, 0.55, 1);   /* arrows and switches: a little too far, then back */
+  --follow: cubic-bezier(0.22, 1, 0.36, 1);   /* what follows the pointer */
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes come-in { from { opacity: 0; translate: 0 8px; } }
+
+/* A press goes down by one pixel */
+.btn, .icon-btn, button.chip { transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s, translate 0.1s var(--ease); }
+:is(.btn, .icon-btn, button.chip):active:not(:disabled) { translate: 0 1px; }
+
+/* A button that is working keeps its size: the turning circle lies on its words. A quick answer never shows it. */
+.btn { position: relative; }
+.btn:disabled { transition-delay: 0.15s; }
+.btn > .spinner { position: absolute; inset: 0; margin: auto; animation: turn 0.8s linear infinite, fade 0.15s 0.15s backwards; }
+.btn > :not(.spinner) { transition: opacity 0.15s; }
+.btn:has(> .spinner:not([style*='none'])) > :not(.spinner) { opacity: 0.2; transition-delay: 0.15s; }
+
+/* Switches: the knob gets a little wider while it is pressed */
+.switch::before { transition: inset-inline-start 0.22s var(--turn), width 0.16s var(--ease); }
+.switch:active:not(:disabled)::before { width: 24px; }
+.switch:is(:checked, [aria-checked='true']):active:not(:disabled)::before { inset-inline-start: 17px; }
+
+/* Choosing one of a few: its dot grows */
+.choice input::before { transition: scale 0.2s var(--turn); }
+
+/* What only gets another colour */
+.chip, .phone-menu button, .connection .sign { transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+.word, .bubble, .answer { transition: opacity 0.2s; }
+.cards footer .btn { animation: fade 0.2s; } /* "Save" below a text that was changed */
+
+/* Folds */
+summary .icon { transition: transform 0.26s var(--turn); }
+details::details-content {
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  overflow: visible clip;
+  transition: grid-template-rows 0.28s var(--ease), content-visibility 0.28s allow-discrete;
+}
+details[open]::details-content { grid-template-rows: minmax(0, 1fr); }
+
+/* The list of a <select>. Chrome and Edge can draw it like the rest of the page, others and phones show their own. */
+@supports (appearance: base-select) {
+  @media (pointer: fine) {
+    select, ::picker(select) { appearance: base-select; }
+    select::picker-icon { display: none; }
+    ::picker(select) {
+      margin-block: 6px;
+      padding: 6px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      translate: 0 -6px;
+      transition: opacity 0.13s, translate 0.18s var(--ease), display 0.18s allow-discrete, overlay 0.18s allow-discrete;
+    }
+    ::picker(select):popover-open { opacity: 1; translate: none; }
+    @starting-style { ::picker(select):popover-open { opacity: 0; translate: 0 -6px; } }
+    option { padding: 7px 10px; border-radius: 8px; }
+    option:is(:hover, :focus-visible) { background: var(--sunken); outline: 0; }
+    option:checked { background: var(--accent-soft); }
+    option::checkmark { color: var(--accent); }
+  }
+}
+
+/* Pages and tabs take each other's place: the old one fades out where it was, the new one fades in and rises a little */
+.turn { --moved: 0px; position: relative; }
+.turn > * { animation: come-in 0.22s var(--ease); transition: opacity 0.15s, display 0.15s allow-discrete; }
+.turn > [style*='none'] { position: absolute; inset: var(--moved) 0 auto; opacity: 0; pointer-events: none; }
+.turn > .loading { animation: fade 0.22s 0.15s backwards; } /* not for a quick answer */
+
+/* Windows rise a little and fade in. On a phone they come up from the edge. They leave the same way. */
+.window {
+  --away: 0 10px;
+  --small: 0.985;
+  --pale: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  box-shadow: var(--shadow);
+  opacity: var(--pale);
+  translate: var(--away);
+  scale: var(--small);
+  transition: opacity 0.2s, translate 0.22s var(--ease), scale 0.22s var(--ease), box-shadow 0.28s, display 0.22s allow-discrete, overlay 0.22s allow-discrete;
+}
+.window[open] { opacity: 1; translate: none; scale: none; }
+.window:not([open]) { pointer-events: none; }
+@starting-style { .window[open] { opacity: var(--pale); translate: var(--away); scale: var(--small); } }
+
+/* The page behind a window gets dark, and bright again while the window leaves (Safari and Firefox would take a ::backdrop
+   away at once). When "Discard the changes?" opens above another window, its shadow makes that one dark, too. */
+.window::backdrop { background: rgba(43, 33, 24, 0.45); } /* for browsers from before 2023, which do not know :has() */
+@supports selector(:has(a)) { .window::backdrop { background: none; } }
+body::after { content: ''; position: fixed; inset: 0; z-index: 59; background: var(--backdrop); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+body:has(.window[open])::after { opacity: 1; }
+.window[open] ~ .window { box-shadow: var(--shadow), 0 0 0 200vmax var(--backdrop); }
+
+/* A window hides the scroll bar of the page. Its place stays free, so that the page does not move sideways, and gets dark, too. */
+@media (min-width: 861px) {
+  html { scrollbar-gutter: stable; transition: background-color 0.2s; }
+  html:has(dialog[open]) { background: var(--canvas-dim); }
+  body { background: var(--canvas); }
+}
+
+/* "You have unsaved changes" */
+.save-bar { opacity: 0; visibility: hidden; translate: 0 14px; transition: opacity 0.2s, translate 0.25s var(--ease), visibility 0s 0.25s; }
+.save-bar.open { opacity: 1; visibility: visible; translate: none; transition-delay: 0s; }
+
+/* Short messages: the box is always as high as half the page, and the newest one is at its bottom */
+.toasts { align-content: end; height: 50dvh; pointer-events: none; transition: inset-block-end 0.25s var(--ease); }
+.toast { pointer-events: auto; }
+
+/* Things that slide, and what is on its way out (js/movement.js). The browser does not scroll by itself in the meantime. */
+html { overflow-anchor: none; }
+html:has(:is(.cards, .files) > :nth-child(82)) { overflow-anchor: auto; } /* long lists do not slide, see layout.css */
+.page, .page-head, .tab-page, .stack, .row, .fields, .cards, .files, .list, .chips { position: relative; }
+.leaving { position: fixed; inset: auto; z-index: 1; display: block; max-width: none; margin: 0; }
+
+/* The mark of the open page and of the open tab slides to the next one. In the menu, and where buttons with only a picture
+   are next to each other, one light follows the pointer. The buttons say where they are ("anchor-name"), and the mark and
+   the light go there. Older browsers colour the buttons themselves, as before. */
+@supports (anchor-scope: --page) {
+  .menu, .tools { position: relative; isolation: isolate; anchor-scope: --page, --light; }
+  .menu::before, .menu::after, .tools::after { position: absolute; inset: anchor(top) anchor(right) anchor(bottom) anchor(left); z-index: -1; border-radius: 10px; }
+  .menu button:is(:hover, [aria-current='page']), .tools .icon-btn:hover:not(:disabled) { background: none; }
+
+  .menu::before { content: ''; position-anchor: --page; background: var(--accent-soft); transition: inset 0.26s var(--ease); }
+  .menu button[aria-current='page'] { anchor-name: --page; }
+
+  @media (hover: hover) {
+    /* While the pointer is somewhere else, the light waits unseen at the open page, or at the first button. */
+    .menu::after, .tools::after { content: ''; position-anchor: --light; background: var(--sunken); opacity: 0; transition: inset 0s 0.2s, opacity 0.2s; }
+    .menu:not(:has(button:hover)) button[aria-current='page'] { anchor-name: --page, --light; }
+    .tools:not(:has(button:hover)) button:first-child { anchor-name: --light; }
+
+    :is(.menu, .tools):has(button:hover)::after { opacity: 1; transition: inset 0.24s var(--follow), opacity 0.2s; }
+    :is(.menu, .tools) button:hover { anchor-name: --light; }
+    .menu button[aria-current='page']:hover { anchor-name: --page, --light; }
+  }
+
+  .tabs { position: relative; anchor-scope: --tab; }
+  .tabs::after { content: ''; position: absolute; bottom: 0; left: anchor(left); right: anchor(right); position-anchor: --tab; height: 2px; background: var(--accent); transition: left 0.26s var(--ease), right 0.26s var(--ease); }
+  .tab[aria-selected='true'] { anchor-name: --tab; border-color: transparent; }
+}
+
+/* Light and dark, Arabic and English: the whole page fades as one picture */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.24s; }
+
+@media (max-width: 860px) {
+  .window { --away: 0 100%; --small: 1; --pale: 1; transition-duration: 0.28s; }
+  .window[open] ~ .window:not([open]) { box-shadow: var(--shadow), 0 0 0 200vmax transparent; }
+  @starting-style { .window[open] ~ .window[open] { box-shadow: var(--shadow), 0 0 0 200vmax transparent; } }
+  body::after { transition-duration: 0.28s; }
+}

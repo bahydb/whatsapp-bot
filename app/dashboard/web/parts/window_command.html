@@ -1,0 +1,133 @@
+<!-- The window to add or change a command: when, what, and how. Next to it: how the chat will look. -->
+<dialog class="window wide" tabindex="-1" x-effect="setOpen($el, showCommandModal)" @cancel.prevent="requestCloseCommandModal()" @close="$el.open || (showCommandModal = false)">
+  <header>
+    <h2 x-text="isEditing ? t('editCommand') : t('newCommand')"></h2>
+    <button type="button" class="icon-btn" @click="requestCloseCommandModal()" :aria-label="t('close')"><svg class="icon"><use href="#i-close"/></svg></button>
+  </header>
+
+  <div class="content editor">
+    <form id="commandForm" novalidate @submit.prevent="saveCommand()">
+      <fieldset class="stack">
+        <legend x-text="t('stepWhen')"></legend>
+        <label class="field" x-show="commandForm.match_type !== 'every_message'">
+          <span x-text="t('words')"></span>
+          <input type="text" x-model="commandForm.triggers" dir="auto" @input="delete commandErrors.triggers" :placeholder="t('wordsExample')">
+          <small x-text="t('wordsHint')"></small>
+          <template x-for="note in sameWords" :key="note"><small x-text="note"></small></template>
+          <p class="error" x-show="commandErrors.triggers" x-text="commandErrors.triggers"></p>
+        </label>
+        <label class="field">
+          <span x-text="t('matchTitle')"></span>
+          <select x-model="commandForm.match_type">
+            <template x-for="type in ['exact', 'contains', 'startswith', 'bot_mention', 'every_message']" :key="type">
+              <option :value="type" x-text="t('match_' + type)" :selected="type === commandForm.match_type"></option>
+            </template>
+          </select>
+          <small x-text="t('matchAbout_' + commandForm.match_type)"></small>
+        </label>
+      </fieldset>
+
+      <fieldset class="stack">
+        <legend x-text="t('stepAnswer')"></legend>
+        <div class="choices tiles" style="--tile: 30%" role="radiogroup" :aria-label="t('stepAnswer')">
+          <template x-for="type in COMMAND_TYPES" :key="type.key">
+            <label class="choice">
+              <input type="radio" name="response_type" :value="type.key" x-model="commandForm.response_type" @change="commandErrors = {}">
+              <svg class="icon"><use :href="'#i-' + type.icon"/></svg>
+              <span x-text="t('type_' + type.key)"></span>
+            </label>
+          </template>
+        </div>
+
+        <div class="field" x-show="needsFile">
+          <span x-text="t('chooseFile')"></span>
+          <div class="picker">
+            <button type="button" @click="$refs.commandFile.click()" :disabled="isBusy('upload')">
+              <span class="spinner" x-show="isBusy('upload')"></span>
+              <svg class="icon" x-show="!isBusy('upload')"><use href="#i-upload"/></svg>
+              <span x-text="t('upload')"></span>
+            </button>
+            <template x-for="file in pickableFiles" :key="file.id">
+              <button type="button" @click="commandForm.media_id = file.id; delete commandErrors.media_id" :title="file.original_name" :aria-pressed="Number(commandForm.media_id) === file.id">
+                <template x-if="isPicture(file)"><img :src="previewUrl(file.filename)" loading="lazy" decoding="async" :alt="file.original_name"></template>
+                <template x-if="!isPicture(file)"><span><svg class="icon" style="margin: auto"><use :href="'#i-' + iconOfFile(file)"/></svg><bdi x-text="file.original_name.slice(0, 18)"></bdi></span></template>
+              </button>
+            </template>
+          </div>
+          <input type="file" hidden x-ref="commandFile" :accept="FILE_ENDINGS" @change="uploadForCommand($event)">
+          <p class="error" x-show="commandErrors.media_id" x-text="commandErrors.media_id"></p>
+        </div>
+
+        <label class="field" x-show="!['countdown', 'copy_command', 'sticker'].includes(commandForm.response_type)">
+          <span x-text="needsFile ? t('caption') : t('answerText')"></span>
+          <textarea x-model="commandForm.response_text" rows="4" dir="auto" @input="delete commandErrors.response_text"></textarea>
+          <small x-text="t('answerHint')"></small>
+          <p class="error" x-show="commandErrors.response_text" x-text="commandErrors.response_text"></p>
+        </label>
+
+        <!-- include: parts/window_command_types.html -->
+      </fieldset>
+
+      <fieldset>
+        <legend x-text="t('stepOptions')"></legend>
+        <div class="option">
+          <span><b x-text="t('commandOn')"></b></span>
+          <button type="button" class="switch" role="switch" :aria-checked="!!commandForm.is_active" :aria-label="t('commandOn')" @click="commandForm.is_active = commandForm.is_active ? 0 : 1"></button>
+        </div>
+        <div class="option">
+          <span><b x-text="t('quoteTitle')"></b><small x-text="t('quoteAbout')"></small></span>
+          <button type="button" class="switch" role="switch" :aria-checked="!!commandForm.reply_to_message" :aria-label="t('quoteTitle')" @click="toggleSelfReplySwitch()"></button>
+        </div>
+        <div class="option">
+          <span><b x-text="t('answersQuoted')"></b><small x-text="t('answersQuotedAbout')"></small></span>
+          <button type="button" class="switch" role="switch" :aria-checked="!!commandForm.target_quoted" :aria-label="t('answersQuoted')" @click="toggleTargetReplySwitch()"></button>
+        </div>
+        <div class="option">
+          <span><b x-text="t('needsMention')"></b><small x-text="t('needsMentionAbout')"></small></span>
+          <button type="button" class="switch" role="switch" :aria-checked="needsMention" :aria-label="t('needsMention')" :disabled="commandForm.match_type === 'bot_mention'" @click="commandForm.require_bot_mention = commandForm.require_bot_mention ? 0 : 1"></button>
+        </div>
+        <div class="option">
+          <span><b x-text="t('onlyMe')"></b><small x-text="t('onlyMeAbout')"></small></span>
+          <button type="button" class="switch" role="switch" :aria-checked="!!commandForm.admin_only" :aria-label="t('onlyMe')" @click="commandForm.admin_only = commandForm.admin_only ? 0 : 1"></button>
+        </div>
+        <div class="option">
+          <span><b x-text="t('onlyNumbers')"></b><small x-text="t('onlyNumbersAbout')"></small></span>
+          <button type="button" class="switch" role="switch" :aria-checked="needsNumbers" :aria-label="t('onlyNumbers')" :disabled="commandForm.match_type === 'every_message'" @click="toggleSpecificNumbers()"></button>
+        </div>
+        <div class="box stack" x-show="needsNumbers">
+          <div class="spread">
+            <input type="tel" class="grow" x-model="newAllowedNumberInput" dir="ltr" @keydown.enter.prevent="addAllowedNumber()" placeholder="15550100100" :aria-label="t('phoneNumber')">
+            <button type="button" class="btn" @click="addAllowedNumber()" x-text="t('add')"></button>
+          </div>
+          <div class="chips">
+            <template x-for="(number, index) in commandForm.allowed_numbers_list" :key="number">
+              <span class="word" dir="ltr">
+                <span x-text="number"></span>
+                <button type="button" @click="removeAllowedNumber(index)" :aria-label="t('delete')"><svg class="icon small"><use href="#i-close"/></svg></button>
+              </span>
+            </template>
+          </div>
+          <p class="error" x-show="commandErrors.allowed_numbers" x-text="commandErrors.allowed_numbers"></p>
+        </div>
+      </fieldset>
+    </form>
+
+    <aside class="chat">
+      <small x-text="t('preview')"></small>
+      <div class="bubble mine"><span x-text="previewQuestion"></span></div>
+      <div class="bubble">
+        <div class="quoted" x-show="commandForm.reply_to_message || commandForm.target_quoted" x-text="commandForm.target_quoted ? t('previewQuoted') : previewQuestion"></div>
+        <template x-if="needsFile && chosenFile && isPicture(chosenFile)"><img :src="previewUrl(chosenFile.filename)" alt=""></template>
+        <span x-text="getCommandBubblePreview()"></span>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <button type="button" class="btn" @click="requestCloseCommandModal()" x-text="t('cancel')"></button>
+    <button type="submit" form="commandForm" class="btn primary" :disabled="isBusy('command')">
+      <span class="spinner" x-show="isBusy('command')"></span>
+      <span x-text="t('save')"></span>
+    </button>
+  </footer>
+</dialog>

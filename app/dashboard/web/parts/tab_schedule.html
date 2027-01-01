@@ -1,0 +1,64 @@
+<!-- Scheduled messages: one card for each message the bot sends on a schedule. -->
+<div class="tab-page" x-show="isOpen('schedule')">
+  <div class="cards">
+    <template x-for="item in filteredScheduled" :key="item.id">
+      <article class="card" :class="!item.is_active && 'is-off'">
+        <header class="spread">
+          <div class="grow">
+            <b dir="auto" x-text="item.name || formatScheduleWhen(item)"></b>
+            <p class="soft" x-show="item.name"><small x-text="formatScheduleWhen(item)"></small></p>
+          </div>
+          <button type="button" class="switch" role="switch" :aria-checked="!!item.is_active" :aria-label="t('scheduleOn')"
+                  @click="toggleSchedule(item.id)" :disabled="isBusy('schedule' + item.id)"></button>
+        </header>
+
+        <div class="answer">
+          <template x-if="item.media_mimetype?.startsWith('image/')">
+            <img class="thumb" :src="previewUrl(item.media_filename)" @error="$el.remove()" loading="lazy" decoding="async" alt="" width="76" height="76">
+          </template>
+          <div class="bubble"><span x-text="scheduleMessagePreview(item)"></span></div>
+        </div>
+
+        <div class="chips">
+          <span class="chip solid" x-show="item.is_active && item.next_at">
+            <svg class="icon small"><use href="#i-clock"/></svg>
+            <span x-text="t('schedNext', { when: niceUnix(item.next_at) })"></span>
+          </span>
+          <span class="chip" x-show="!item.is_active && item.repeat === 'once' && item.last_result" x-text="t('schedFinished')"></span>
+          <span class="chip" x-show="!item.is_active && !(item.repeat === 'once' && item.last_result)" x-text="t('off')"></span>
+          <template x-for="badge in scheduleResultBadges(item)" :key="badge.text">
+            <span class="chip" :class="badge.warn && 'warn'" x-text="badge.text"></span>
+          </template>
+        </div>
+
+        <footer class="spread">
+          <div class="chips">
+            <template x-for="chatId in (item.chats || []).slice(0, 3)" :key="chatId">
+              <span class="chip outline"><bdi dir="auto" x-text="chatLabel(chatId)"></bdi></span>
+            </template>
+            <span class="chip outline" x-show="(item.chats || []).length > 3"
+                  x-text="t('schedMoreRecipients', { count: item.chats.length - 3 })"></span>
+          </div>
+          <div class="tools">
+            <button type="button" class="icon-btn" @click="openEditScheduleModal(item)" :title="t('edit')" :aria-label="t('edit')">
+              <svg class="icon"><use href="#i-edit"/></svg>
+            </button>
+            <button type="button" class="icon-btn" @click="duplicateSchedule(item)" :title="t('duplicate')" :aria-label="t('duplicate')">
+              <svg class="icon"><use href="#i-copy"/></svg>
+            </button>
+            <button type="button" class="icon-btn delete" @click="deleteSchedule(item.id)" :disabled="isBusy('schedule' + item.id)" :title="t('delete')" :aria-label="t('delete')">
+              <svg class="icon"><use href="#i-trash"/></svg>
+            </button>
+          </div>
+        </footer>
+      </article>
+    </template>
+  </div>
+
+  <div class="empty" x-show="!filteredScheduled.length">
+    <svg class="icon"><use href="#i-bell"/></svg>
+    <h2 x-text="scheduledMessages.length ? t('nothingFound') : t('noScheduled')"></h2>
+    <p x-show="!scheduledMessages.length" x-text="t('noScheduledAbout')"></p>
+    <button type="button" class="btn primary" x-show="!scheduledMessages.length" @click="openCreateScheduleModal()" x-text="t('newScheduled')"></button>
+  </div>
+</div>

@@ -1,0 +1,172 @@
+<!-- The window to add or edit a scheduled message: what, when, to whom, and a preview. -->
+<dialog class="window wide" tabindex="-1" x-effect="setOpen($el, showScheduleModal)" @cancel.prevent="requestCloseScheduleModal()" @close="$el.open || (showScheduleModal = false)">
+  <header>
+    <h2 x-text="isEditingSchedule ? t('editScheduled') : t('newScheduled')"></h2>
+    <button type="button" class="icon-btn" @click="requestCloseScheduleModal()" :aria-label="t('close')">
+      <svg class="icon"><use href="#i-close"/></svg>
+    </button>
+  </header>
+
+  <div class="content editor">
+    <form id="scheduleForm" novalidate @submit.prevent="saveSchedule()">
+      <fieldset class="stack">
+        <legend x-text="t('schedStepWhat')"></legend>
+
+        <label class="field">
+          <span x-text="t('schedName')"></span>
+          <input type="text" x-model="scheduleForm.name" dir="auto" :placeholder="t('schedNameExample')">
+        </label>
+
+        <label class="field">
+          <span x-text="t('schedText')"></span>
+          <textarea x-model="scheduleForm.text" rows="4" dir="auto" @input="delete scheduleErrors.content"></textarea>
+          <small x-text="t('schedTextHint')"></small>
+        </label>
+
+        <div class="field">
+          <span x-text="t('schedMedia')"></span>
+          <div class="picker">
+            <button type="button" @click="scheduleForm.media_id = null; delete scheduleErrors.content" :aria-pressed="!Number(scheduleForm.media_id)">
+              <svg class="icon"><use href="#i-close"/></svg>
+              <span x-text="t('schedNoFile')"></span>
+            </button>
+            <button type="button" @click="$refs.scheduleFile.click()" :disabled="isBusy('upload')">
+              <span class="spinner" x-show="isBusy('upload')"></span>
+              <svg class="icon" x-show="!isBusy('upload')"><use href="#i-upload"/></svg>
+              <span x-text="t('upload')"></span>
+            </button>
+            <template x-for="file in mediaList" :key="file.id">
+              <button type="button" @click="scheduleForm.media_id = file.id; delete scheduleErrors.content" :title="file.original_name" :aria-pressed="Number(scheduleForm.media_id) === file.id">
+                <template x-if="isPicture(file)"><img :src="previewUrl(file.filename)" loading="lazy" decoding="async" :alt="file.original_name"></template>
+                <template x-if="!isPicture(file)"><span><svg class="icon" style="margin: auto"><use :href="'#i-' + iconOfFile(file)"/></svg><bdi x-text="file.original_name.slice(0, 18)"></bdi></span></template>
+              </button>
+            </template>
+          </div>
+          <input type="file" hidden x-ref="scheduleFile" :accept="FILE_ENDINGS" @change="uploadForSchedule($event)">
+          <p class="error" x-show="scheduleErrors.content" x-text="scheduleErrors.content"></p>
+        </div>
+      </fieldset>
+
+      <fieldset class="stack">
+        <legend x-text="t('schedStepWhen')"></legend>
+
+        <div class="choices tiles" style="--tile: 30%" role="radiogroup" :aria-label="t('schedStepWhen')">
+          <template x-for="kind in SCHEDULE_REPEATS" :key="kind.key">
+            <label class="choice">
+              <input type="radio" name="schedule_repeat" :value="kind.key" x-model="scheduleForm.repeat" @change="delete scheduleErrors.date">
+              <svg class="icon"><use :href="'#i-' + kind.icon"/></svg>
+              <span x-text="t('repeat_' + kind.key)"></span>
+            </label>
+          </template>
+        </div>
+
+        <div class="fields">
+          <label class="field" x-show="scheduleForm.repeat === 'weekly'">
+            <span x-text="t('dayOfWeek')"></span>
+            <select x-model.number="scheduleForm.weekday">
+              <template x-for="day in SCHEDULE_DAY_ORDER" :key="day">
+                <option :value="day" x-text="t('day_' + SCHEDULE_WEEKDAYS[day])" :selected="day === Number(scheduleForm.weekday)"></option>
+              </template>
+            </select>
+          </label>
+
+          <label class="field" x-show="scheduleForm.repeat === 'monthly'">
+            <span x-text="t('dayOfMonth')"></span>
+            <input type="number" min="1" max="31" x-model.number="scheduleForm.day_of_month" dir="ltr">
+          </label>
+
+          <label class="field" x-show="scheduleForm.repeat === 'once' || scheduleForm.repeat === 'yearly'">
+            <span x-text="scheduleForm.repeat === 'yearly' ? t('schedYearlyDate') : t('schedDate')"></span>
+            <input type="date" x-model="scheduleForm.date" dir="ltr" @input="delete scheduleErrors.date">
+            <small x-show="scheduleForm.repeat === 'yearly'" x-text="t('schedYearlyHint')"></small>
+            <p class="error" x-show="scheduleErrors.date" x-text="scheduleErrors.date"></p>
+          </label>
+
+          <label class="field">
+            <span x-text="t('time')"></span>
+            <input type="time" x-model="scheduleForm.time" dir="ltr" @input="delete scheduleErrors.time">
+            <p class="error" x-show="scheduleErrors.time" x-text="scheduleErrors.time"></p>
+          </label>
+        </div>
+
+        <p class="soft"><small x-text="t('botTime', { zone: settings.timezone })"></small></p>
+
+        <div class="option">
+          <span><b x-text="t('scheduleOn')"></b></span>
+          <button type="button" class="switch" role="switch" :aria-checked="!!scheduleForm.is_active" :aria-label="t('scheduleOn')"
+                  @click="scheduleForm.is_active = scheduleForm.is_active ? 0 : 1"></button>
+        </div>
+      </fieldset>
+
+      <fieldset class="stack">
+        <legend x-text="t('schedStepWho')"></legend>
+
+        <div class="field">
+          <span x-text="t('schedGroups')"></span>
+          <div class="stack" x-show="allScheduleGroups.length">
+            <label class="search">
+              <svg class="icon small"><use href="#i-search"/></svg>
+              <input type="search" x-model="scheduleChatsSearch" :placeholder="t('schedSearchGroups')" :aria-label="t('schedSearchGroups')">
+            </label>
+            <div class="check-list">
+              <template x-for="group in filteredScheduleGroups" :key="group.id">
+                <label>
+                  <input type="checkbox" :checked="scheduleForm.groupIds.includes(group.id)" @change="toggleScheduleGroup(group.id)">
+                  <span dir="auto" x-text="group.name"></span>
+                  <small class="soft" x-show="group.left" x-text="t('schedGroupLeft')"></small>
+                </label>
+              </template>
+              <p class="soft" style="padding: 8px" x-show="!filteredScheduleGroups.length"><small x-text="t('nothingFound')"></small></p>
+            </div>
+          </div>
+          <p class="soft" x-show="!allScheduleGroups.length"><small x-text="t('schedNoGroups')"></small></p>
+        </div>
+
+        <div class="field">
+          <span x-text="t('schedPhones')"></span>
+          <div class="box stack">
+            <div class="spread">
+              <input type="tel" class="grow" x-model="newSchedulePhoneInput" dir="ltr" @keydown.enter.prevent="addSchedulePhone()" placeholder="15550100100" :aria-label="t('phoneNumber')">
+              <button type="button" class="btn" @click="addSchedulePhone()" x-text="t('add')"></button>
+            </div>
+            <div class="chips" x-show="scheduleForm.phones.length">
+              <template x-for="(phone, index) in scheduleForm.phones" :key="phone">
+                <span class="word" dir="ltr">
+                  <span x-text="'+' + phone"></span>
+                  <button type="button" @click="removeSchedulePhone(index)" :aria-label="t('delete')"><svg class="icon small"><use href="#i-close"/></svg></button>
+                </span>
+              </template>
+            </div>
+          </div>
+          <p class="error" x-show="scheduleErrors.chats" x-text="scheduleErrors.chats"></p>
+        </div>
+      </fieldset>
+    </form>
+
+    <aside class="chat">
+      <small x-text="t('preview')"></small>
+      <div class="bubble">
+        <template x-if="scheduleChosenFile && isPicture(scheduleChosenFile)">
+          <img :src="previewUrl(scheduleChosenFile.filename)" alt="">
+        </template>
+        <span x-text="getScheduleBubblePreview()"></span>
+      </div>
+      <div class="chips" style="margin-top: 12px">
+        <span class="chip"><svg class="icon small"><use href="#i-clock"/></svg><span x-text="formatScheduleWhen(scheduleForm)"></span></span>
+        <span class="chip"><svg class="icon small"><use href="#i-users"/></svg><span x-text="t('schedRecipientsCount', { count: scheduleTotalRecipients })"></span></span>
+      </div>
+    </aside>
+  </div>
+
+  <footer>
+    <button type="button" class="btn" style="margin-inline-end: auto" x-show="scheduleForm.id" @click="sendTestSchedule()" :disabled="isBusy('scheduleTest')">
+      <span class="spinner" x-show="isBusy('scheduleTest')"></span>
+      <span x-text="t('schedSendTest')"></span>
+    </button>
+    <button type="button" class="btn" @click="requestCloseScheduleModal()" x-text="t('cancel')"></button>
+    <button type="submit" form="scheduleForm" class="btn primary" :disabled="isBusy('schedule')">
+      <span class="spinner" x-show="isBusy('schedule')"></span>
+      <span x-text="t('save')"></span>
+    </button>
+  </footer>
+</dialog>

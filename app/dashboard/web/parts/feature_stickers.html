@@ -1,0 +1,76 @@
+<!-- Stickers: how they look, the name on them, the extra letters, and the limits. -->
+<div class="stack" data-feature="stickers" x-show="featureTab === 'stickers'">
+  <section class="card section">
+    <header>
+      <h2 x-text="t('stickerLook')"></h2>
+      <p x-text="t('stickerLookAbout')"></p>
+    </header>
+    <div>
+      <label class="option">
+        <span><b x-text="t('stickerBlur')"></b><small x-text="settings.sticker_blur_enabled ? t('stickerBlurOn') : t('stickerBlurOff')"></small></span>
+        <input type="checkbox" class="switch" role="switch" x-model="settings.sticker_blur_enabled">
+      </label>
+      <p class="option soft"><small x-text="t('stickerNoCrop')"></small></p>
+    </div>
+  </section>
+
+  <section class="card section">
+    <header>
+      <h2 x-text="t('stickerName')"></h2>
+      <p x-text="t('stickerNameAbout')"></p>
+    </header>
+    <div class="fields">
+      <label class="field">
+        <span x-text="t('stickerPack')"></span>
+        <input type="text" x-model="settings.sticker_pack_name" dir="auto">
+      </label>
+      <label class="field">
+        <span x-text="t('stickerAuthor')"></span>
+        <input type="text" x-model="settings.sticker_pack_author" dir="auto">
+      </label>
+    </div>
+  </section>
+
+  <section class="card section">
+    <header>
+      <h2 x-text="t('stickerLetters')"></h2>
+      <p x-text="t('stickerLettersAbout')"></p>
+    </header>
+    <div class="fields">
+      <label class="field">
+        <span x-text="t('letterCutout')"></span>
+        <input type="text" x-model="settings.sticker_cutout_flag" dir="auto" placeholder="ش">
+        <small x-text="t('letterCutoutHint')"></small>
+      </label>
+      <label class="field">
+        <span x-text="t('letterSound')"></span>
+        <input type="text" x-model="settings.sticker_sound_flag" dir="auto" placeholder="ص">
+        <small x-text="t('letterSoundHint')"></small>
+      </label>
+      <label class="field">
+        <span x-text="t('letterName')"></span>
+        <input type="text" x-model="settings.sticker_rights_flag" dir="auto" placeholder="ح">
+        <small x-text="t('letterNameHint')"></small>
+      </label>
+    </div>
+  </section>
+
+  <section class="card section">
+    <header>
+      <h2 x-text="t('stickerLimits')"></h2>
+      <p x-text="t('stickerLimitsAbout')"></p>
+    </header>
+    <div class="fields">
+      <label class="field">
+        <span x-text="t('longestSeconds')"></span>
+        <input type="number" required min="1" max="60" step="any" dir="ltr" x-model.number="settings.sticker_max_duration">
+        <small x-text="t('fromTo', { from: 1, to: 60 })"></small>
+      </label>
+      <label class="field">
+        <span x-text="t('biggestSize')"></span>
+        <input type="number" required min="98" max="971" step="any" dir="ltr" x-model.number="stickerKilobytes">
+        <small x-text="t('biggestSizeHint')"></small>
+      </label>
+    </div>
+  </section>
+</div>

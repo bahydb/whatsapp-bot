@@ -1,0 +1,47 @@
+<!-- The blacklist: numbers the bot never answers. -->
+<div class="tab-page stack" x-show="isOpen('blacklist')">
+  <section class="card section">
+    <header>
+      <h2 x-text="t('banTitle')"></h2>
+      <p x-text="t('banTitleAbout')"></p>
+    </header>
+    <form class="fields" style="align-items: end" @submit.prevent="addManualBan()">
+      <label class="field">
+        <span x-text="t('phoneNumber')"></span>
+        <input type="tel" x-model="manualBanPhone" required dir="ltr" placeholder="15550100100">
+      </label>
+      <label class="field">
+        <span x-text="t('banReason')"></span>
+        <input type="text" x-model="manualBanReason" dir="auto">
+      </label>
+      <button type="submit" class="btn primary" :disabled="isBusy('ban')">
+        <span class="spinner" x-show="isBusy('ban')"></span>
+        <span x-text="t('banBtn')"></span>
+      </button>
+    </form>
+  </section>
+
+  <section class="card" x-show="blacklist.length">
+    <ul class="list">
+      <template x-for="item in blacklist.slice(0, blacklistLimit)" :key="item.id">
+        <li>
+          <div>
+            <b><bdi dir="ltr" x-text="'+' + item.phone_number"></bdi></b>
+            <p class="soft" dir="auto" x-show="item.reason" x-text="item.reason"></p>
+            <small class="faint" x-text="niceDate(item.created_at, true)"></small>
+          </div>
+          <button type="button" class="btn small" @click="removeBan(item.id, item.phone_number)" :disabled="isBusy('ban' + item.id)" x-text="t('unbanBtn')"></button>
+        </li>
+      </template>
+    </ul>
+    <div class="more" x-show="blacklist.length > blacklistLimit">
+      <button type="button" class="btn" @click="blacklistLimit += 60" x-text="t('showMore', { shown: blacklistLimit, total: blacklist.length })"></button>
+    </div>
+  </section>
+
+  <div class="empty" x-show="!blacklist.length">
+    <svg class="icon"><use href="#i-check"/></svg>
+    <h2 x-text="t('nobodyBanned')"></h2>
+    <p x-text="t('nobodyBannedAbout')"></p>
+  </div>
+</div>

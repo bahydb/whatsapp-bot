@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!-- The frame of the dashboard. app/dashboard/page.py puts the files of parts/ in the place of the "include" lines. -->
+<html lang="ar" dir="rtl" data-version="{{version}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>WhatsApp Bot</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%236F4E37'/%3E%3Cpath d='M13.500 13h13a1.500 1.500 0 0 1 1.500 1.500v8a1.500 1.500 0 0 1-1.500 1.500h-6L16 27.500V24h-2.500a1.500 1.500 0 0 1-1.500-1.500v-8a1.500 1.500 0 0 1 1.500-1.500ZM16 17h8M16 20h5' fill='none' stroke='%23FFFDF8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <script>
+    // Language and colours are chosen before anything is drawn, so that the page does not flicker.
+    (function () {
+      var saved = {};
+      try { saved = { language: localStorage.getItem('waha_lang'), theme: localStorage.getItem('waha_theme') }; } catch (e) {}
+      var page = document.documentElement;
+      page.lang = saved.language || 'ar';
+      page.dir = page.lang === 'ar' ? 'rtl' : 'ltr';
+      page.classList.toggle('dark', saved.theme ? saved.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/vendor/alpine.min.js"></script>
+</head>
+<body x-data="botApp()" x-init="initApp()">
+  <!-- include: parts/icons.html -->
+  <!-- include: parts/login.html -->
+
+  <div class="app" x-cloak x-show="authenticated">
+    <!-- include: parts/sidebar.html -->
+    <!-- include: parts/phone_header.html -->
+
+    <main class="page">
+      <!-- include: parts/page_head.html -->
+      <div class="turn" x-ref="pages">
+        <!-- Grey boxes while a page is loading for the first time -->
+        <div class="stack loading" x-show="tabState[currentTab]?.loading">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+        </div>
+        <!-- include: parts/tab_overview.html -->
+        <!-- include: parts/tab_commands.html -->
+        <!-- include: parts/tab_schedule.html -->
+        <!-- include: parts/tab_messages.html -->
+        <!-- include: parts/tab_features.html -->
+        <!-- include: parts/tab_media.html -->
+        <!-- include: parts/tab_blacklist.html -->
+        <!-- include: parts/tab_settings.html -->
+      </div>
+    </main>
+
+    <!-- include: parts/save_bar.html -->
+    <!-- include: parts/phone_menu.html -->
+  </div>
+
+  <!-- include: parts/window_command.html -->
+  <!-- include: parts/window_schedule.html -->
+  <!-- include: parts/window_qr.html -->
+  <!-- include: parts/window_confirm.html -->
+  <!-- include: parts/toasts.html -->
+
+  <script src="/static/scripts.js"></script>
+</body>
+</html>

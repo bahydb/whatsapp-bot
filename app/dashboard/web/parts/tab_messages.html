@@ -1,0 +1,16 @@
+<!-- The built-in commands, and every text the bot can send. -->
+<div class="tab-page" x-show="isOpen('messages')">
+  <div class="tabs" role="tablist">
+    <template x-for="tab in ['commands', 'errors', 'system']" :key="tab">
+      <button type="button" class="tab" role="tab" :aria-selected="messagesSubTab === tab" @click="messagesSubTab = tab"
+              x-effect="keepInView($el, currentTab === 'messages' && messagesSubTab === tab)">
+        <span x-text="t('texts_' + tab)"></span><span class="chip" x-text="botMessages[tab].length"></span>
+      </button>
+    </template>
+  </div>
+
+  <div class="turn">
+    <!-- include: parts/messages_commands.html -->
+    <!-- include: parts/messages_texts.html -->
+  </div>
+</div>

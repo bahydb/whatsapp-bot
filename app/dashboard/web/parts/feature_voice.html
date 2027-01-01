@@ -1,0 +1,113 @@
+<!-- Voice messages to text: on or off, the Gemini key, how careful it works, and the rare settings. -->
+<div class="stack" data-feature="voice" x-show="featureTab === 'voice'">
+  <section class="card section">
+    <header>
+      <h2 x-text="t('voiceTitle')"></h2>
+      <p x-text="t('voiceAbout')"></p>
+    </header>
+    <div class="stack">
+      <div>
+        <label class="option">
+          <b x-text="t('featureOn')"></b>
+          <input type="checkbox" class="switch" role="switch" x-model="settings.transcription_enabled">
+        </label>
+        <label class="option">
+          <span><b x-text="t('adminsOnly')"></b><small x-text="t('adminsOnlyAbout')"></small></span>
+          <input type="checkbox" class="switch" role="switch" x-model="settings.transcription_admin_only">
+        </label>
+      </div>
+      <label class="field">
+        <span x-text="t('longestVoice')"></span>
+        <select x-model.number="settings.transcribe_max_audio_seconds">
+          <template x-for="seconds in voiceLimits" :key="seconds">
+            <option :value="seconds" x-text="minutesText(seconds / 60)" :selected="seconds === Number(settings.transcribe_max_audio_seconds)"></option>
+          </template>
+        </select>
+        <small x-text="t('longestVoiceHint')"></small>
+      </label>
+    </div>
+  </section>
+
+  <section class="card section">
+    <header>
+      <h2 x-text="t('geminiKey')"></h2>
+      <p x-text="t('geminiKeyAbout')"></p>
+      <span class="chip" :class="settings.has_gemini_api_key ? 'solid' : 'warn'">
+        <svg class="icon small"><use :href="settings.has_gemini_api_key ? '#i-check' : '#i-alert'"/></svg>
+        <span x-text="settings.has_gemini_api_key ? t('keySaved') : t('keyMissing')"></span>
+        <bdi dir="ltr" class="mono" x-show="settings.has_gemini_api_key" x-text="settings.gemini_api_key"></bdi>
+      </span>
+    </header>
+    <div class="stack">
+      <label class="field">
+        <span x-text="settings.has_gemini_api_key ? t('newKey') : t('yourKey')"></span>
+        <span class="password" dir="ltr">
+          <input :type="showGeminiKey ? 'text' : 'password'" x-model="newGeminiApiKey" dir="ltr" autocomplete="new-password" spellcheck="false" placeholder="AIza…">
+          <button type="button" class="icon-btn" @click="showGeminiKey = !showGeminiKey" :aria-label="t('showPassword')" :aria-pressed="showGeminiKey"><svg class="icon"><use href="#i-eye"/></svg></button>
+        </span>
+        <small x-show="!settings.has_gemini_api_key">
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" x-text="t('getGeminiKey')"></a>
+        </small>
+      </label>
+      <div class="row">
+        <button type="button" class="btn" @click="testGeminiConnection()" :disabled="isBusy('geminiTest')">
+          <span class="spinner" x-show="isBusy('geminiTest')"></span>
+          <span x-text="t('testKey')"></span>
+        </button>
+        <button type="button" class="btn quiet" x-show="settings.has_gemini_api_key" @click="removeGeminiKey()" :disabled="isBusy('geminiKey')" x-text="t('removeKey')"></button>
+        <small class="soft" x-text="t('keyUse', { used: settings.transcription_stats?.requests_this_minute || 0, most: settings.gemini_max_rpm || 15, waiting: settings.transcription_stats?.queue_length || 0 })"></small>
+      </div>
+      <p class="box row" role="status" x-show="geminiTestResult">
+        <svg class="icon"><use :href="geminiTestResult?.success ? '#i-check' : '#i-alert'"/></svg>
+        <span class="grow" x-text="geminiTestResult?.message"></span>
+      </p>
+    </div>
+  </section>
+
+  <section class="card section">
+    <header>
+      <h2 x-text="t('accuracy')"></h2>
+      <p x-text="t('accuracyAbout')"></p>
+    </header>
+    <div class="stack">
+      <div class="choices" role="radiogroup" :aria-label="t('accuracy')">
+        <template x-for="mode in ['triple', 'dual-arabic-only', 'dual-always', 'off']" :key="mode">
+          <label class="choice">
+            <input type="radio" name="transcribe_dual_mode" :value="mode" x-model="settings.transcribe_dual_mode">
+            <span><b x-text="t('mode_' + mode)"></b><small x-text="t('modeAbout_' + mode)"></small></span>
+          </label>
+        </template>
+      </div>
+      <label class="field">
+        <span x-text="t('dialectWords')"></span>
+        <textarea x-model="settings.transcribe_dialect_vocab" rows="3" dir="auto"></textarea>
+        <small x-text="t('dialectWordsHint')"></small>
+      </label>
+      <div><button type="button" class="btn small" @click="resetDialectVocab()" :disabled="isBusy('dialectWords')" x-text="t('dialectWordsReset')"></button></div>
+    </div>
+  </section>
+
+  <section class="card section">
+    <header>
+      <h2 x-text="t('judge')"></h2>
+      <p x-text="t('judgeAbout')"></p>
+    </header>
+    <div class="stack">
+      <label class="field">
+        <span x-text="t('judgeModel')"></span>
+        <input type="text" dir="ltr" x-model="settings.transcribe_judge_model" list="geminiModels">
+      </label>
+      <label class="option">
+        <span><b x-text="t('judgeListens')"></b><small x-text="t('judgeListensAbout')"></small></span>
+        <input type="checkbox" class="switch" role="switch" x-model="settings.transcribe_judge_audio_enabled">
+      </label>
+      <label class="field">
+        <span class="spread"><span x-text="t('agreement')"></span><span dir="ltr" x-text="Math.round((settings.transcribe_similarity_threshold || 0.9) * 100) + '%'"></span></span>
+        <input type="range" min="0.5" max="1" step="0.01" dir="ltr" x-model.number="settings.transcribe_similarity_threshold">
+        <small x-text="t('agreementHint')"></small>
+      </label>
+    </div>
+  </section>
+
+  <!-- include: parts/feature_voice_more.html -->
+</div>
