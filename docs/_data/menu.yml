@@ -1,0 +1,9 @@
+# The menu on the side, and the order of "previous" and "next". Each entry is the name of a file without .md.
+- title: Start here
+  pages: [index, install, first-settings]
+- title: What the bot can do
+  pages: [stickers, downloads, voice-and-summaries, your-commands, countdowns, scheduled-messages, groups, commands]
+- title: Keep it running
+  pages: [server, backup, problems]
+- title: More
+  pages: [privacy, developers]

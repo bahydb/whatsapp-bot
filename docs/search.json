@@ -1,0 +1,8 @@
+---
+layout: null
+---
+{%- assign names = "" | split: "" -%}
+{%- for group in site.data.menu -%}{%- assign names = names | concat: group.pages -%}{%- endfor -%}
+[{%- for name in names -%}{%- assign file = name | append: ".md" -%}{%- assign found = site.pages | where: "path", file | first -%}
+{"url": {{ name | append: ".html" | jsonify }}, "title": {{ found.title | jsonify }}, "text": {{ found.content | markdownify | jsonify }}}{%- unless forloop.last -%},{%- endunless -%}
+{%- endfor -%}]

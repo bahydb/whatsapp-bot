@@ -225,7 +225,7 @@ Object.assign(TEXTS, {
   uploadPicture: ['Upload a picture', 'رفع صورة'],
   orFromLibrary: ['Or from the media library', 'أو من مكتبة الوسائط'],
   tickets: ['Ticket alerts', 'تنبيهات التذاكر'],
-  ticketsAbout: ['When your support website reports a new ticket, the bot writes to these numbers. The README says how to connect it.', 'عندما يبلّغ موقع الدعم عن تذكرة جديدة، يراسل البوت هذه الأرقام. يشرح ملف README طريقة الربط.'],
+  ticketsAbout: ['When your support website reports a new ticket, the bot writes to these numbers. The guide on GitHub says how to connect it ("Put it on a server").', 'عندما يبلّغ موقع الدعم عن تذكرة جديدة، يراسل البوت هذه الأرقام. طريقة الربط مشروحة في الدليل على GitHub، في صفحة "Put it on a server".'],
   ticketNumbers: ['Numbers', 'الأرقام'],
   ticketNumbersHint: ['One per line. Empty means only you.', 'رقم في كل سطر. إذا تُرك فارغاً تصل إليك فقط.'],
   sendTest: ['Send a test', 'إرسال تجربة'],

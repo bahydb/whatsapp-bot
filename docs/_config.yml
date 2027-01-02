@@ -1,0 +1,15 @@
+# The website with the guide. GitHub builds it from this folder (Settings > Pages > branch "main", folder "/docs").
+# Every page is one Markdown file here. The menu is in _data/menu.yml, the look in assets/docs.css.
+title: WhatsApp Bot
+description: A WhatsApp bot for your own computer or server, with a dashboard in Arabic and English.
+markdown: kramdown
+kramdown:
+  input: GFM
+  toc_levels: 2..3
+plugins:
+  - jekyll-github-metadata
+relative_links:
+  enabled: false  # _layouts/page.html turns "install.md" into "install.html", so the links work at every address
+defaults:
+  - scope: { path: "" }
+    values: { layout: page }

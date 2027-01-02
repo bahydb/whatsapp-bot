@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{%- assign here = page.path | remove: ".md" -%}
+<title>{% if here == "index" %}{{ site.title }}: guide{% else %}{{ page.title }} · {{ site.title }}{% endif %}</title>
+<meta name="description" content="{{ page.description | default: site.description | escape }}">
+<meta property="og:title" content="{{ page.title | escape }}">
+<meta property="og:description" content="{{ page.description | default: site.description | escape }}">
+<meta name="theme-color" content="#FAF5EC">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/dm-serif-display-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/docs.css">
+<script>try { const saved = localStorage.getItem('docs_theme'); if (saved) document.documentElement.dataset.theme = saved; } catch {}</script>
+<script src="assets/docs.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="top">
+  <button class="tool only-small" id="open-menu" aria-label="Menu" aria-expanded="false" aria-controls="menu">{% include icon.html name="menu" %}</button>
+  <a class="brand" href="index.html"><img src="assets/icon.svg" width="30" height="30" alt=""><span>{{ site.title }}</span></a>
+  <button class="find" id="open-search" aria-label="Search the guide">{% include icon.html name="search" %}<span>Search</span><kbd>/</kbd></button>
+  <button class="tool" id="theme" aria-label="Light or dark colours">{% include icon.html name="theme" %}</button>
+  {%- if site.github.repository_url %}
+  <a class="tool words" href="{{ site.github.repository_url }}">GitHub</a>
+  {%- endif %}
+</header>
+{%- assign names = "" | split: "" -%}
+{%- for group in site.data.menu -%}{%- assign names = names | concat: group.pages -%}{%- endfor -%}
+<div class="columns">
+  <nav class="menu" id="menu" aria-label="Pages">
+    {%- for group in site.data.menu %}
+    <h2>{{ group.title }}</h2>
+    <ul>
+      {%- for name in group.pages %}{% assign file = name | append: ".md" %}{% assign found = site.pages | where: "path", file | first %}
+      <li><a href="{{ name }}.html"{% if name == here %} aria-current="page"{% endif %}>{{ found.menu | default: found.title }}</a></li>
+      {%- endfor %}
+    </ul>
+    {%- endfor %}
+  </nav>
+  <div class="shade" id="shade" hidden></div>
+  <main id="content">
+    <article>
+      <h1>{{ page.title }}</h1>
+      {%- if page.lead %}
+      <p class="lead">{{ page.lead }}</p>
+      {%- endif %}
+      {{ content | replace: '.md"', '.html"' | replace: '.md#', '.html#' }}
+    </article>
+    {%- for name in names -%}{%- if name == here -%}
+      {%- if forloop.index0 > 0 -%}{%- assign before = forloop.index0 | minus: 1 -%}{%- assign previous = names[before] -%}{%- endif -%}
+      {%- assign after = forloop.index0 | plus: 1 -%}{%- assign next = names[after] -%}
+    {%- endif -%}{%- endfor %}
+    <nav class="turn" aria-label="Previous and next page">
+      {%- if previous %}{% assign file = previous | append: ".md" %}{% assign found = site.pages | where: "path", file | first %}
+      <a href="{{ previous }}.html" rel="prev">{% include icon.html name="back" %}<span><small>Previous</small>{{ found.title }}</span></a>
+      {%- endif %}
+      {%- if next %}{% assign file = next | append: ".md" %}{% assign found = site.pages | where: "path", file | first %}
+      <a class="next" href="{{ next }}.html" rel="next"><span><small>Next</small>{{ found.title }}</span>{% include icon.html name="on" %}</a>
+      {%- endif %}
+    </nav>
+    <footer>Free to use, change and share under the MIT licence. Not made by or connected to WhatsApp.</footer>
+  </main>
+  <aside class="on-page" id="on-page" aria-label="On this page" hidden><h2>On this page</h2><ul></ul></aside>
+</div>
+<dialog class="search" id="search" aria-label="Search the guide">
+  <form method="dialog">
+    {% include icon.html name="search" %}
+    <input type="search" id="words" placeholder="Search the guide" autocomplete="off" spellcheck="false" aria-controls="found">
+    <button class="tool" aria-label="Close">{% include icon.html name="close" %}</button>
+  </form>
+  <ul id="found"></ul>
+  <p id="found-none" role="status"></p>
+</dialog>
+</body>
+</html>

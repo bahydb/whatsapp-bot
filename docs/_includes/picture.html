@@ -1,0 +1,6 @@
+{%- comment -%} A picture of the dashboard: {% raw %}{% include picture.html name="overview" size="1200x760" alt="..." %}{% endraw %} {%- endcomment -%}
+{%- assign size = include.size | split: "x" -%}
+<figure class="picture{% if include.bare %} bare{% endif %}">
+<img class="on-light" src="pictures/{{ include.name }}-light.png" width="{{ size[0] }}" height="{{ size[1] }}" alt="{{ include.alt }}" loading="lazy">
+<img class="on-dark" src="pictures/{{ include.name }}-dark.png" width="{{ size[0] }}" height="{{ size[1] }}" alt="{{ include.alt }}" loading="lazy">
+</figure>
